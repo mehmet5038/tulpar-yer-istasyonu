@@ -1,9 +1,9 @@
+import sys
+
 from PySide2.QtWidgets import (
     QWidget, QLabel, QComboBox, QPushButton, QLineEdit,
-    QHBoxLayout, QVBoxLayout, QApplication
+    QHBoxLayout, QApplication
 )
-from PySide2.QtGui import QColor, QPalette
-import sys
 
 
 class ConnectionPanel(QWidget):
@@ -32,8 +32,10 @@ class ConnectionPanel(QWidget):
 
         # Durum LED’leri
         self.status_label = QLabel("Durum:")
-        self.connected_led = QLabel("●")
-        self.connected_led.setStyleSheet("color: gray")
+
+        self.connected_led = QLabel()
+        self.connected_led.setFixedSize(20, 20)
+        self.connected_led.setStyleSheet("background-color: gray; border-radius: 10px;")
 
         # Layout
         layout = QHBoxLayout()
