@@ -1,5 +1,5 @@
 from PyQt5 import uic, QtCore
-from PyQt5.QtWidgets import QWidget
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QTableWidgetItem
 from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QImage, QPixmap
 import os
@@ -36,6 +36,18 @@ class MainWindow(QWidget):
         self.button_camera_record.clicked.connect(self.toggle_recording)
 
         self.timer.timeout.connect(self.update_frame)
+
+        self.telemetry_headers = [
+            "PAKET", "STATÜ", "HATA", "ZAMAN", "BASINÇ1", "BASINÇ2",
+            "YÜKSEKLİK1", "YÜKSEKLİK2", "FARK", "İNİŞ HIZI", "SICAKLIK",
+            "PİL", "LAT", "LON", "GPS ALT", "PITCH", "ROLL", "YAW",
+            "RHRH", "IoT1", "IoT2", "TAKIM"
+        ]
+
+        self.setup_telemetry_table()
+        test_data = [1, 0, "000000", "09/05/2025 13:14:01", 101325, 101280, 398.1, 395.2, 2.9,
+                     6.3, 21.5, 3.7, 39.92077, 32.85411, 1245.2, 1.2, -0.8, 0.0, 0, 23.4, 22.8, "199199"]
+        self.add_telemetry_row(test_data)
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
@@ -104,3 +116,14 @@ class MainWindow(QWidget):
             self.video_writer.release()
             self.video_writer = None
             self.button_camera_record.setText("Kayda Al")
+
+    def setup_telemetry_table(self):
+        self.telemetry_table.setColumnCount(len(self.telemetry_headers))
+        self.telemetry_table.setHorizontalHeaderLabels(self.telemetry_headers)
+
+    def add_telemetry_row(self, data_list):
+        row_position = self.telemetry_table.rowCount()
+        self.telemetry_table.insertRow(row_position)
+
+        for col_index, value in enumerate(data_list):
+            self.telemetry_table.setItem(row_position, col_index, QTableWidgetItem(str(value)))

@@ -52,36 +52,13 @@
                 </item>
             </layout>
         </widget>
-        <widget class="QScrollArea" name="telemetry_scroll">
-            <property name="geometry">
-                <rect>
-                    <x>20</x>
-                    <y>480</y>
-                    <width>821</width>
-                    <height>251</height>
-                </rect>
-            </property>
-            <property name="widgetResizable">
-                <bool>true</bool>
-            </property>
-            <widget class="QWidget" name="scrollAreaWidgetContents">
-                <property name="geometry">
-                    <rect>
-                        <x>0</x>
-                        <y>0</y>
-                        <width>819</width>
-                        <height>249</height>
-                    </rect>
-                </property>
-            </widget>
-        </widget>
         <widget class="QGroupBox" name="connection_group">
             <property name="geometry">
                 <rect>
                     <x>870</x>
-                    <y>40</y>
+                    <y>20</y>
                     <width>291</width>
-                    <height>211</height>
+                    <height>231</height>
                 </rect>
             </property>
             <property name="title">
@@ -339,6 +316,16 @@
                     </item>
                 </layout>
             </widget>
+        </widget>
+        <widget class="QTableWidget" name="telemetry_table">
+            <property name="geometry">
+                <rect>
+                    <x>20</x>
+                    <y>480</y>
+                    <width>1751</width>
+                    <height>261</height>
+                </rect>
+            </property>
         </widget>
     </widget>
     <customwidgets>
