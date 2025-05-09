@@ -255,7 +255,7 @@
             <property name="alignment">
                 <set>Qt::AlignCenter</set>
             </property>
-            <widget class="QWebEngineView" name="map_webview">
+            <widget class="QWebEngineView" name="map_webview" native="true">
                 <property name="enabled">
                     <bool>true</bool>
                 </property>
@@ -275,7 +275,79 @@
                 </property>
             </widget>
         </widget>
+        <widget class="QGroupBox" name="camera_group">
+            <property name="geometry">
+                <rect>
+                    <x>490</x>
+                    <y>740</y>
+                    <width>411</width>
+                    <height>361</height>
+                </rect>
+            </property>
+            <property name="title">
+                <string>Kamera</string>
+            </property>
+            <property name="alignment">
+                <set>Qt::AlignCenter</set>
+            </property>
+            <widget class="QLabel" name="label_camera">
+                <property name="geometry">
+                    <rect>
+                        <x>15</x>
+                        <y>33</y>
+                        <width>381</width>
+                        <height>261</height>
+                    </rect>
+                </property>
+                <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                    </sizepolicy>
+                </property>
+            </widget>
+            <widget class="QWidget" name="">
+                <property name="geometry">
+                    <rect>
+                        <x>10</x>
+                        <y>310</y>
+                        <width>391</width>
+                        <height>41</height>
+                    </rect>
+                </property>
+                <layout class="QHBoxLayout" name="horizontalLayout_buttons">
+                    <item>
+                        <widget class="QPushButton" name="button_camera_start">
+                            <property name="text">
+                                <string>Başlat</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="button_camera_stop">
+                            <property name="text">
+                                <string>Durdur</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="button_camera_record">
+                            <property name="text">
+                                <string>Kayda Al</string>
+                            </property>
+                        </widget>
+                    </item>
+                </layout>
+            </widget>
+        </widget>
     </widget>
+    <customwidgets>
+        <customwidget>
+            <class>QWebEngineView</class>
+            <extends>QWidget</extends>
+            <header>qwebengineview.h</header>
+        </customwidget>
+    </customwidgets>
     <resources/>
     <connections/>
 </ui>
