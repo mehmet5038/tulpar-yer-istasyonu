@@ -1,13 +1,15 @@
-from PyQt5 import uic
+from PyQt5 import uic, QtCore
 from PyQt5.QtWidgets import QWidget
 from PyQt5.QtCore import QTimer
 import os
+
+from core.map_generator import create_map
 
 
 class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
-        ui_path = os.path.join(os.path.dirname(__file__), "ui", "main_widget.ui")
+        ui_path = os.path.join("ui", "main_widget.ui")
         uic.loadUi(ui_path, self)
 
         # UI öğelerine erişim örneği:
@@ -17,6 +19,9 @@ class MainWindow(QWidget):
         self.connection_seconds = 0
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_connection_time)
+
+        # Haritayı oluştur ve göster
+        self.load_map(39.92077, 32.85411)  # Örn: Ankara
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
@@ -40,3 +45,8 @@ class MainWindow(QWidget):
         self.connection_seconds += 1
         minutes, seconds = divmod(self.connection_seconds, 60)
         self.label_connection_time.setText(f"Süre: {minutes:02}:{seconds:02}")
+
+    def load_map(self, lat, lon):
+        html_path = os.path.abspath("map.html")
+        create_map(lat, lon, html_path)
+        self.map_webview.setUrl(QtCore.QUrl.fromLocalFile(html_path))
