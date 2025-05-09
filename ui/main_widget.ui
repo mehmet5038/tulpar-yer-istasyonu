@@ -142,10 +142,10 @@
         <widget class="QGroupBox" name="command_group">
             <property name="geometry">
                 <rect>
-                    <x>870</x>
-                    <y>260</y>
-                    <width>291</width>
-                    <height>201</height>
+                    <x>1170</x>
+                    <y>20</y>
+                    <width>221</width>
+                    <height>111</height>
                 </rect>
             </property>
             <property name="title">
@@ -157,19 +157,19 @@
             <widget class="QComboBox" name="combobox_command">
                 <property name="geometry">
                     <rect>
-                        <x>10</x>
-                        <y>30</y>
-                        <width>161</width>
-                        <height>51</height>
+                        <x>12</x>
+                        <y>31</y>
+                        <width>104</width>
+                        <height>26</height>
                     </rect>
                 </property>
             </widget>
             <widget class="QPushButton" name="button_send">
                 <property name="geometry">
                     <rect>
-                        <x>170</x>
-                        <y>40</y>
-                        <width>111</width>
+                        <x>115</x>
+                        <y>29</y>
+                        <width>87</width>
                         <height>32</height>
                     </rect>
                 </property>
@@ -177,39 +177,13 @@
                     <string>Gönder</string>
                 </property>
             </widget>
-            <widget class="QPushButton" name="button_srv_open">
-                <property name="geometry">
-                    <rect>
-                        <x>20</x>
-                        <y>90</y>
-                        <width>121</width>
-                        <height>41</height>
-                    </rect>
-                </property>
-                <property name="text">
-                    <string>Servo Aç</string>
-                </property>
-            </widget>
-            <widget class="QPushButton" name="button_srv_close">
-                <property name="geometry">
-                    <rect>
-                        <x>150</x>
-                        <y>90</y>
-                        <width>121</width>
-                        <height>41</height>
-                    </rect>
-                </property>
-                <property name="text">
-                    <string>Servo Kapat</string>
-                </property>
-            </widget>
             <widget class="QPushButton" name="button_calibrate">
                 <property name="geometry">
                     <rect>
-                        <x>80</x>
-                        <y>140</y>
-                        <width>121</width>
-                        <height>41</height>
+                        <x>9</x>
+                        <y>63</y>
+                        <width>191</width>
+                        <height>32</height>
                     </rect>
                 </property>
                 <property name="text">

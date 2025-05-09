@@ -4,6 +4,8 @@ from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QImage, QPixmap
 import os
 import cv2
+import csv
+from datetime import datetime
 
 from core.map_generator import create_map
 
@@ -45,9 +47,14 @@ class MainWindow(QWidget):
         ]
 
         self.setup_telemetry_table()
-        test_data = [1, 0, "000000", "09/05/2025 13:14:01", 101325, 101280, 398.1, 395.2, 2.9,
-                     6.3, 21.5, 3.7, 39.92077, 32.85411, 1245.2, 1.2, -0.8, 0.0, 0, 23.4, 22.8, "199199"]
-        self.add_telemetry_row(test_data)
+
+        os.makedirs("csv_logs", exist_ok=True)
+        self.csv_filename = os.path.join("csv_logs", f"telemetri_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv")
+        with open(self.csv_filename, mode='w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(self.telemetry_headers)
+
+        self.load_telemetry_from_csv("assets/telemetri_ornekleri.csv")
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
@@ -127,3 +134,16 @@ class MainWindow(QWidget):
 
         for col_index, value in enumerate(data_list):
             self.telemetry_table.setItem(row_position, col_index, QTableWidgetItem(str(value)))
+
+    def append_to_csv(self, data_list):
+        with open(self.csv_filename, mode='a', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(data_list)
+
+    def load_telemetry_from_csv(self, path):
+        with open(path, newline='') as file:
+            reader = csv.reader(file)
+            headers = next(reader)  # İlk satırı atla
+            for row in reader:
+                self.add_telemetry_row(row)
+                self.append_to_csv(row)
