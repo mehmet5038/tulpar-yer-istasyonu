@@ -163,6 +163,11 @@
                         <height>26</height>
                     </rect>
                 </property>
+                <item>
+                    <property name="text">
+                        <string>Ayrılma</string>
+                    </property>
+                </item>
             </widget>
             <widget class="QPushButton" name="button_send">
                 <property name="geometry">
