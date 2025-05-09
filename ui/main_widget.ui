@@ -18,7 +18,7 @@
                 <rect>
                     <x>20</x>
                     <y>20</y>
-                    <width>821</width>
+                    <width>1411</width>
                     <height>443</height>
                 </rect>
             </property>
@@ -32,33 +32,33 @@
                 <bool>false</bool>
             </property>
             <layout class="QGridLayout" name="gridLayout">
-                <item row="0" column="2" colspan="3">
-                    <widget class="QGraphicsView" name="speed_graph"/>
-                </item>
-                <item row="2" column="0">
-                    <widget class="QGraphicsView" name="lat_graph"/>
-                </item>
-                <item row="2" column="2" colspan="3">
-                    <widget class="QGraphicsView" name="alt_graph"/>
-                </item>
                 <item row="0" column="0">
-                    <widget class="QGraphicsView" name="pressure_graph"/>
-                </item>
-                <item row="2" column="1">
-                    <widget class="QGraphicsView" name="long_graph"/>
+                    <widget class="PlotWidget" name="pressure_plot"/>
                 </item>
                 <item row="0" column="1">
-                    <widget class="QGraphicsView" name="height_graph"/>
+                    <widget class="PlotWidget" name="height_plot"/>
+                </item>
+                <item row="0" column="2">
+                    <widget class="PlotWidget" name="iot_temp_plot"/>
+                </item>
+                <item row="1" column="0">
+                    <widget class="PlotWidget" name="lat_long_plot"/>
+                </item>
+                <item row="1" column="1">
+                    <widget class="PlotWidget" name="alt_plot"/>
+                </item>
+                <item row="1" column="2">
+                    <widget class="PlotWidget" name="speed_plot"/>
                 </item>
             </layout>
         </widget>
         <widget class="QGroupBox" name="connection_group">
             <property name="geometry">
                 <rect>
-                    <x>870</x>
-                    <y>20</y>
-                    <width>291</width>
-                    <height>231</height>
+                    <x>1440</x>
+                    <y>180</y>
+                    <width>331</width>
+                    <height>271</height>
                 </rect>
             </property>
             <property name="title">
@@ -71,8 +71,12 @@
                 <item row="0" column="0">
                     <widget class="QComboBox" name="combobox_baud"/>
                 </item>
-                <item row="0" column="1">
-                    <widget class="QComboBox" name="combobox_port"/>
+                <item row="1" column="1">
+                    <widget class="QPushButton" name="button_disconnect">
+                        <property name="text">
+                            <string>Bağlantıyı Kes</string>
+                        </property>
+                    </widget>
                 </item>
                 <item row="1" column="0">
                     <widget class="QPushButton" name="button_connect">
@@ -81,12 +85,8 @@
                         </property>
                     </widget>
                 </item>
-                <item row="1" column="1">
-                    <widget class="QPushButton" name="button_disconnect">
-                        <property name="text">
-                            <string>Bağlantıyı Kes</string>
-                        </property>
-                    </widget>
+                <item row="0" column="1">
+                    <widget class="QComboBox" name="combobox_port"/>
                 </item>
                 <item row="2" column="0" colspan="2">
                     <widget class="QFrame" name="connection_frame">
@@ -142,8 +142,8 @@
         <widget class="QGroupBox" name="command_group">
             <property name="geometry">
                 <rect>
-                    <x>1170</x>
-                    <y>20</y>
+                    <x>1500</x>
+                    <y>50</y>
                     <width>221</width>
                     <height>111</height>
                 </rect>
@@ -257,7 +257,7 @@
                     </sizepolicy>
                 </property>
             </widget>
-            <widget class="QWidget" name="">
+            <widget class="QWidget" name="layoutWidget">
                 <property name="geometry">
                     <rect>
                         <x>10</x>
@@ -307,6 +307,11 @@
             <class>QWebEngineView</class>
             <extends>QWidget</extends>
             <header>qwebengineview.h</header>
+        </customwidget>
+        <customwidget>
+            <class>PlotWidget</class>
+            <extends>QGraphicsView</extends>
+            <header>pyqtgraph</header>
         </customwidget>
     </customwidgets>
     <resources/>

@@ -54,7 +54,14 @@ class MainWindow(QWidget):
             writer = csv.writer(file)
             writer.writerow(self.telemetry_headers)
 
-        self.load_telemetry_from_csv("assets/telemetri_ornekleri.csv")
+        self.height_legend = self.height_plot.addLegend()
+        self.pressure_legend = self.pressure_plot.addLegend()
+        self.speed_legend = self.speed_plot.addLegend()
+        self.lat_long_legend = self.lat_long_plot.addLegend()
+        self.alt_legend = self.alt_plot.addLegend()
+        self.iot_temp_legend = self.iot_temp_plot.addLegend()
+
+        self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
@@ -140,10 +147,90 @@ class MainWindow(QWidget):
             writer = csv.writer(file)
             writer.writerow(data_list)
 
-    def load_telemetry_from_csv(self, path):
+    def load_and_plot_telemetry(self, path):
         with open(path, newline='') as file:
             reader = csv.reader(file)
-            headers = next(reader)  # İlk satırı atla
-            for row in reader:
-                self.add_telemetry_row(row)
-                self.append_to_csv(row)
+            headers = next(reader)
+            rows = [row for row in reader]
+
+        for row in rows:
+            self.add_telemetry_row(row)
+            self.append_to_csv(row)
+
+        self.plot_telemetry_graphs(rows)
+
+    def plot_telemetry_graphs(self, data):
+        x = list(range(len(data)))
+
+        h1 = [float(row[6]) for row in data]  # YÜKSEKLİK1 – Görev Yükü
+        h2 = [float(row[7]) for row in data]  # YÜKSEKLİK2 – Taşıyıcı
+        p1 = [float(row[4]) for row in data]  # BASINÇ1 – Görev Yükü
+        p2 = [float(row[5]) for row in data]  # BASINÇ2 – Taşıyıcı
+        speed = [float(row[9]) for row in data]  # İNİŞ HIZI
+        lat = [float(row[12]) for row in data]  # GPS LAT
+        lon = [float(row[13]) for row in data]  # GPS LON
+        alt = [float(row[14]) for row in data]  # GPS ALTITUDE
+        iot1 = [float(row[19]) for row in data]  # IoT S1 DATA
+        iot2 = [float(row[20]) for row in data]  # IoT S2 DATA
+
+        # --- YÜKSEKLİK ---
+        self.height_plot.clear()
+        self.height_legend.clear()
+        c1 = self.height_plot.plot(x, h1, pen='r')
+        c2 = self.height_plot.plot(x, h2, pen='b')
+        self.height_legend.addItem(c1, "Yükseklik – Görev Yükü")
+        self.height_legend.addItem(c2, "Yükseklik – Taşıyıcı")
+        self.height_plot.setTitle("Yükseklik (metre)")
+        self.height_plot.setLabel('left', "Yükseklik", units="m")
+        self.height_plot.setLabel('bottom', "", units="")
+
+        # --- BASINÇ ---
+        self.pressure_plot.clear()
+        self.pressure_legend.clear()
+        c3 = self.pressure_plot.plot(x, p1, pen='g')
+        c4 = self.pressure_plot.plot(x, p2, pen='y')
+        self.pressure_legend.addItem(c3, "Basınç – Görev Yükü")
+        self.pressure_legend.addItem(c4, "Basınç – Taşıyıcı")
+        self.pressure_plot.setTitle("Basınç (Pascal)")
+        self.pressure_plot.setLabel('left', "Basınç", units="Pa")
+        self.pressure_plot.setLabel('bottom', "", units="")
+
+        # --- İNİŞ HIZI ---
+        self.speed_plot.clear()
+        self.speed_legend.clear()
+        c5 = self.speed_plot.plot(x, speed, pen='c')
+        self.speed_legend.addItem(c5, "İniş Hızı")
+        self.speed_plot.setTitle("İniş Hızı (m/s)")
+        self.speed_plot.setLabel('left', "İniş Hızı", units="m/s")
+        self.speed_plot.setLabel('bottom', "", units="")
+
+        # --- KONUM (LAT + LON) ---
+        self.lat_long_plot.clear()
+        self.lat_long_legend.clear()
+        c6 = self.lat_long_plot.plot(x, lat, pen='r')
+        c7 = self.lat_long_plot.plot(x, lon, pen='b')
+        self.lat_long_legend.addItem(c6, "Latitude (enlem)")
+        self.lat_long_legend.addItem(c7, "Longitude (boylam)")
+        self.lat_long_plot.setTitle("Konum Bilgisi (°)")
+        self.lat_long_plot.setLabel('left', "Açı", units="°")
+        self.lat_long_plot.setLabel('bottom', "", units="")
+
+        # --- GPS ALTITUDE ---
+        self.alt_plot.clear()
+        self.alt_legend.clear()
+        c8 = self.alt_plot.plot(x, alt, pen='w')
+        self.alt_legend.addItem(c8, "GPS Yüksekliği")
+        self.alt_plot.setTitle("GPS Yüksekliği (metre)")
+        self.alt_plot.setLabel('left', "GPS Yükseklik", units="m")
+        self.alt_plot.setLabel('bottom', "", units="")
+
+        # --- IoT SICAKLIK ---
+        self.iot_temp_plot.clear()
+        self.iot_temp_legend.clear()
+        c9 = self.iot_temp_plot.plot(x, iot1, pen='orange')
+        c10 = self.iot_temp_plot.plot(x, iot2, pen='purple')
+        self.iot_temp_legend.addItem(c9, "IoT Sıcaklık 1")
+        self.iot_temp_legend.addItem(c10, "IoT Sıcaklık 2")
+        self.iot_temp_plot.setTitle("IoT Sıcaklık Verileri (°C)")
+        self.iot_temp_plot.setLabel('left', "IoT Sıcaklık", units="°C")
+        self.iot_temp_plot.setLabel('bottom', "", units="")
