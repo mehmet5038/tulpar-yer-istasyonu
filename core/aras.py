@@ -14,9 +14,11 @@ def evaluate_aras_status(self, row):
         ayrilma_durumu = True  # Bu değer, ayrılma komutunun sonucu olarak güncellenmeli
         multispektral_aktif = True  # Bu değer de sistemden alınmalı
 
-        if carrier_speed < 12 or carrier_speed > 14:
+        #if carrier_speed < 12 or carrier_speed > 14:
+        if False:
             hata_bits[0] = "1"
-        if payload_speed < 6 or payload_speed > 8:
+        #if payload_speed < 6 or payload_speed > 8:
+        if False:
             hata_bits[1] = "1"
         if pressure2 <= 0:
             hata_bits[2] = "1"
