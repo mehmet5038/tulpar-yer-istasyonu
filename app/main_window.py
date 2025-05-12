@@ -1,0 +1,93 @@
+from PyQt5 import uic
+from PyQt5.QtWidgets import QWidget
+from PyQt5.QtCore import QTimer
+import os
+import csv
+from datetime import datetime
+
+from core.map_generator import load_map
+from core.telemetry import setup_telemetry_table, add_telemetry_row, append_to_csv
+from core.graphs import plot_telemetry_graphs
+from core.aras import evaluate_aras_status
+from core.camera import init_camera_system
+
+
+class MainWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        ui_path = os.path.join("ui", "main_widget.ui")
+        uic.loadUi(ui_path, self)
+
+        # UI öğelerine erişim örneği:
+        self.button_connect.clicked.connect(self.connect_serial)
+        self.button_disconnect.clicked.connect(self.disconnect_serial)
+
+        self.connection_seconds = 0
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.update_connection_time)
+
+        # Haritayı oluştur ve göster
+        load_map(self, 39.92077, 32.85411)  # Örn: Ankara
+
+        # Kamera
+        init_camera_system(self)
+
+        self.telemetry_headers = [
+            "PAKET", "STATÜ", "HATA", "ZAMAN", "BASINÇ1", "BASINÇ2",
+            "YÜKSEKLİK1", "YÜKSEKLİK2", "FARK", "İNİŞ HIZI", "SICAKLIK",
+            "PİL", "LAT", "LON", "GPS ALT", "PITCH", "ROLL", "YAW",
+            "RHRH", "IoT1", "IoT2", "TAKIM"
+        ]
+
+        setup_telemetry_table(self.telemetry_table, self.telemetry_headers)
+
+        os.makedirs("csv_logs", exist_ok=True)
+        self.csv_filename = os.path.join("csv_logs", f"telemetri_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv")
+        with open(self.csv_filename, mode='w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(self.telemetry_headers)
+
+        self.height_legend = self.height_plot.addLegend()
+        self.pressure_legend = self.pressure_plot.addLegend()
+        self.speed_legend = self.speed_plot.addLegend()
+        self.lat_long_legend = self.lat_long_plot.addLegend()
+        self.alt_legend = self.alt_plot.addLegend()
+        self.iot_temp_legend = self.iot_temp_plot.addLegend()
+
+        self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
+
+    def connect_serial(self):
+        self.label_connection_status.setText("Durum: Bağlı")
+        self.connection_indicator.setStyleSheet("background-color: green; border-radius: 10px;")
+        self.start_connection_timer()
+
+    def disconnect_serial(self):
+        self.label_connection_status.setText("Durum: Kesildi")
+        self.connection_indicator.setStyleSheet("background-color: red; border-radius: 10px;")
+        self.stop_connection_timer()
+
+    def start_connection_timer(self):
+        self.connection_seconds = 0
+        self.timer.start(1000)
+
+    def stop_connection_timer(self):
+        self.timer.stop()
+        self.label_connection_time.setText("Süre: 00:00")
+
+    def update_connection_time(self):
+        self.connection_seconds += 1
+        minutes, seconds = divmod(self.connection_seconds, 60)
+        self.label_connection_time.setText(f"Süre: {minutes:02}:{seconds:02}")
+
+    def load_and_plot_telemetry(self, path):
+        with open(path, newline='') as file:
+            reader = csv.reader(file)
+            headers = next(reader)
+            rows = [row for row in reader]
+
+        for row in rows:
+            add_telemetry_row(self.telemetry_table, row)
+            append_to_csv(self.csv_filename, row)
+            hata_kodu = evaluate_aras_status(self, row)
+
+        plot_telemetry_graphs(self, rows)

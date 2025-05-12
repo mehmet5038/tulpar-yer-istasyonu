@@ -1,7 +1,7 @@
 import sys
 from PyQt5.QtCore import QCoreApplication, Qt
 from PyQt5.QtWidgets import QApplication
-from core.main_window import MainWindow
+from app.main_window import MainWindow
 
 # Harita için gerekli Qt ayarı
 QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
