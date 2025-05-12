@@ -1,6 +1,7 @@
 from PyQt5 import uic
 from PyQt5.QtWidgets import QWidget
-from PyQt5.QtCore import QTimer
+from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtGui import QPixmap
 import os
 import csv
 from datetime import datetime
@@ -55,6 +56,12 @@ class MainWindow(QWidget):
         self.iot_temp_legend = self.iot_temp_plot.addLegend()
 
         self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
+
+        self.label_logo_etu.setPixmap(QPixmap("assets/logo_etu.png").scaled(
+            self.label_logo_etu.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+
+        self.label_logo_tulpar.setPixmap(QPixmap("assets/logo_tulpar_2.png").scaled(
+            self.label_logo_tulpar.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
