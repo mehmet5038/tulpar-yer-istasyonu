@@ -11,6 +11,7 @@ from core.telemetry import setup_telemetry_table, add_telemetry_row, append_to_c
 from core.graphs import plot_telemetry_graphs
 from core.aras import evaluate_aras_status
 from core.camera import init_camera_system
+from core.model import update_attitude_display
 
 
 class MainWindow(QWidget):
@@ -96,5 +97,11 @@ class MainWindow(QWidget):
             add_telemetry_row(self.telemetry_table, row)
             append_to_csv(self.csv_filename, row)
             hata_kodu = evaluate_aras_status(self, row)
+            update_attitude_display(
+                self,
+                pitch=float(row[15]),
+                roll=float(row[16]),
+                yaw=float(row[17])
+            )
 
         plot_telemetry_graphs(self, rows)
