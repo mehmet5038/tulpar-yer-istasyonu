@@ -1,7 +1,7 @@
 # Tulpar Yer İstasyonu
 Bu repo Tulpar takımının Model Uydu yarışması için hazırladığı yer istasyonu arayüzü kodunu içerir.
-## Installation
-This project requires Python 3.9
+## Kurulum
+Bu proje Python 3.9 ile çalıştırılmaktadır.
 ```bash
   pip install -r requirements.txt
 ```
