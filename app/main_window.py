@@ -88,7 +88,7 @@ class MainWindow(QWidget):
         self.label_connection_time.setText(f"Süre: {minutes:02}:{seconds:02}")
 
     def load_and_plot_telemetry(self, path):
-        with open(path, newline='') as file:
+        with open(path, newline='', encoding='utf-8') as file:
             reader = csv.reader(file)
             headers = next(reader)
             rows = [row for row in reader]
