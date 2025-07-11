@@ -157,7 +157,7 @@
     <rect>
      <x>10</x>
      <y>380</y>
-     <width>1751</width>
+     <width>1881</width>
      <height>221</height>
     </rect>
    </property>
@@ -166,8 +166,8 @@
    <property name="geometry">
     <rect>
      <x>1210</x>
-     <y>620</y>
-     <width>551</width>
+     <y>600</y>
+     <width>681</width>
      <height>181</height>
     </rect>
    </property>
@@ -182,7 +182,7 @@
      <rect>
       <x>6</x>
       <y>140</y>
-      <width>531</width>
+      <width>661</width>
       <height>41</height>
      </rect>
     </property>
@@ -197,7 +197,7 @@
       <rect>
        <x>10</x>
        <y>0</y>
-       <width>521</width>
+       <width>651</width>
        <height>41</height>
       </rect>
      </property>
@@ -217,7 +217,7 @@
      <rect>
       <x>10</x>
       <y>80</y>
-      <width>531</width>
+      <width>661</width>
       <height>41</height>
      </rect>
     </property>
@@ -287,12 +287,12 @@
      </item>
     </layout>
    </widget>
-   <widget class="QGroupBox" name="bit_group">
+   <widget class="QGroupBox" name="bit_group_alarm">
     <property name="geometry">
      <rect>
       <x>10</x>
       <y>10</y>
-      <width>531</width>
+      <width>661</width>
       <height>71</height>
      </rect>
     </property>
@@ -516,7 +516,7 @@
     <rect>
      <x>1640</x>
      <y>140</y>
-     <width>231</width>
+     <width>251</width>
      <height>231</height>
     </rect>
    </property>
@@ -651,7 +651,7 @@
     <rect>
      <x>1640</x>
      <y>10</y>
-     <width>231</width>
+     <width>251</width>
      <height>121</height>
     </rect>
    </property>
@@ -679,9 +679,9 @@
    <widget class="QPushButton" name="button_send_2">
     <property name="geometry">
      <rect>
-      <x>120</x>
+      <x>130</x>
       <y>30</y>
-      <width>101</width>
+      <width>111</width>
       <height>31</height>
      </rect>
     </property>
@@ -694,13 +694,258 @@
      <rect>
       <x>10</x>
       <y>80</y>
-      <width>211</width>
+      <width>231</width>
       <height>32</height>
      </rect>
     </property>
     <property name="text">
      <string>Kalibre Et</string>
     </property>
+   </widget>
+  </widget>
+  <widget class="QGroupBox" name="group_telekomut">
+   <property name="geometry">
+    <rect>
+     <x>1210</x>
+     <y>800</y>
+     <width>681</width>
+     <height>161</height>
+    </rect>
+   </property>
+   <property name="title">
+    <string>Telekomut Paneli</string>
+   </property>
+   <property name="alignment">
+    <set>Qt::AlignCenter</set>
+   </property>
+   <widget class="QGroupBox" name="bit_group_telecommand">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>20</y>
+      <width>541</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string/>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <widget class="QComboBox" name="combo_bit_0">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_1">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_2">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_3">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_4">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_5">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_6">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_bit_7">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QPushButton" name="button_send_command">
+    <property name="geometry">
+     <rect>
+      <x>560</x>
+      <y>30</y>
+      <width>111</width>
+      <height>41</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Komutu Gönder</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_led_output">
+    <property name="geometry">
+     <rect>
+      <x>20</x>
+      <y>90</y>
+      <width>60</width>
+      <height>60</height>
+     </rect>
+    </property>
+    <property name="minimumSize">
+     <size>
+      <width>60</width>
+      <height>60</height>
+     </size>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">background-color: lightgray</string>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QGroupBox" name="groupBox">
+    <property name="geometry">
+     <rect>
+      <x>90</x>
+      <y>90</y>
+      <width>581</width>
+      <height>62</height>
+     </rect>
+    </property>
+    <property name="title">
+     <string/>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_4">
+     <item>
+      <widget class="QLabel" name="label_command_status">
+       <property name="styleSheet">
+        <string notr="true">font-size:13pt;
+font-weight: bold</string>
+       </property>
+       <property name="text">
+        <string>Komut: --------</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_countdown">
+       <property name="styleSheet">
+        <string notr="true">font-size:13pt;
+font-weight: bold</string>
+       </property>
+       <property name="text">
+        <string>Kalan: -</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </widget>
   </widget>
  </widget>
