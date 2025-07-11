@@ -21,8 +21,8 @@ class MainWindow(QWidget):
         uic.loadUi(ui_path, self)
 
         # UI öğelerine erişim örneği:
-        self.button_connect.clicked.connect(self.connect_serial)
-        self.button_disconnect.clicked.connect(self.disconnect_serial)
+        self.button_connect_1.clicked.connect(self.connect_serial)
+        self.button_disconnect_1.clicked.connect(self.disconnect_serial)
 
         self.connection_seconds = 0
         self.timer = QTimer()
@@ -58,8 +58,8 @@ class MainWindow(QWidget):
 
         self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
 
-        self.label_logo_etu.setPixmap(QPixmap("assets/logo_etu.png").scaled(
-            self.label_logo_etu.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.label_logo_etu_1.setPixmap(QPixmap("assets/logo_etu.png").scaled(
+            self.label_logo_etu_1.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
         self.label_logo_tulpar.setPixmap(QPixmap("assets/logo_tulpar_2.png").scaled(
             self.label_logo_tulpar.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))

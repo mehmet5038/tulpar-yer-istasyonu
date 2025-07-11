@@ -13,7 +13,7 @@ def update_attitude_display(self, pitch, roll, yaw):
         ))
 
     # Alt etiketleri güncelle ve stil uygula
-    style = "color: white; font-size: 14pt; font-weight: bold;"
+    style = "color: black; font-size: 8pt; font-weight: bold;"
     self.label_pitch.setText(f"Pitch: {pitch:.1f}°")
     self.label_pitch.setStyleSheet(style)
     self.label_roll.setText(f"Roll: {roll:.1f}°")
