@@ -36,10 +36,10 @@ def evaluate_aras_status(self, row):
 
     if hata_kodu == "000000":
         self.label_aras_status.setText("🟢 Sistem Durumu: Normal")
-        self.label_aras_status.setStyleSheet("color: green; font-weight: bold;")
+        self.label_aras_status.setStyleSheet("color: green; font-weight: bold; font-size: 13pt;")
     else:
         self.label_aras_status.setText(f"🔴 HATA KODU: <{hata_kodu}>")
-        self.label_aras_status.setStyleSheet("color: red; font-weight: bold;")
+        self.label_aras_status.setStyleSheet("color: red; font-weight: bold; font-size: 13pt;")
 
     update_aras_bits(self, hata_kodu)
     return hata_kodu

@@ -21,8 +21,8 @@ class MainWindow(QWidget):
         uic.loadUi(ui_path, self)
 
         # UI öğelerine erişim örneği:
-        self.button_connect.clicked.connect(self.connect_serial)
-        self.button_disconnect.clicked.connect(self.disconnect_serial)
+        self.button_connect_1.clicked.connect(self.connect_serial)
+        self.button_disconnect_1.clicked.connect(self.disconnect_serial)
 
         self.connection_seconds = 0
         self.timer = QTimer()
@@ -58,11 +58,14 @@ class MainWindow(QWidget):
 
         self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
 
-        self.label_logo_etu.setPixmap(QPixmap("assets/logo_etu.png").scaled(
-            self.label_logo_etu.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.label_logo_etu_1.setPixmap(QPixmap("assets/logo_etu.png").scaled(
+            self.label_logo_etu_1.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
         self.label_logo_tulpar.setPixmap(QPixmap("assets/logo_tulpar_2.png").scaled(
             self.label_logo_tulpar.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+
+        self.button_send_command.clicked.connect(self.gonder_telekomut)
+
 
     def connect_serial(self):
         self.label_connection_status.setText("Durum: Bağlı")
@@ -105,3 +108,43 @@ class MainWindow(QWidget):
             )
 
         plot_telemetry_graphs(self, rows)
+
+    def gonder_telekomut(self):
+        bits = []
+        for i in range(8):
+            combo = getattr(self, f"combo_bit_{i}")
+            bits.append(combo.currentText())
+
+        bit_string = ''.join(bits)
+        self.label_command_status.setText(f"Komut: {bit_string}")
+
+        try:
+            komut_byte = int(bit_string, 2)
+            yanma_suresi = komut_byte >> 3
+            renk_kodu = komut_byte & 0b111
+
+            if renk_kodu == 0 and yanma_suresi > 0:
+                self.label_led_output.setStyleSheet("background-color: blue; border: 1px solid black;")
+                self.kalan_sure = yanma_suresi
+                self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
+
+                # Geri sayım başlat
+                self.countdown_timer = QTimer()
+                self.countdown_timer.timeout.connect(self.geri_say)
+                self.countdown_timer.start(1000)
+            else:
+                self.label_countdown.setText("Kalan: -")
+                print("Desteklenmeyen renk veya süre 0.")
+
+        except ValueError:
+            self.label_command_status.setText("Hatalı bit dizisi!")
+    
+    def geri_say(self):
+        self.kalan_sure -= 1
+        if self.kalan_sure > 0:
+            self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
+        else:
+            self.label_countdown.setText("Kalan: 0")
+            self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
+            self.countdown_timer.stop()
+
