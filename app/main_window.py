@@ -12,7 +12,7 @@ from core.graphs import plot_telemetry_graphs
 from core.aras import evaluate_aras_status
 from core.camera import init_camera_system
 from core.model import update_attitude_display
-from core.serial_reader import SerialReader, get_available_ports
+from core.serial_reader import SerialReader
 
 class MainWindow(QWidget):
     def __init__(self):
@@ -67,65 +67,26 @@ class MainWindow(QWidget):
         self.button_send_command.clicked.connect(self.send_telecommand)
 
         self.serial_thread = None
-        
-        # COM portları otomatik olarak tespit et ve dropdown'ı doldur
-        self.populate_com_ports()
-        
-        # COM port dropdown'ına sağ tık menüsü ekle
-        self.combobox_port_2.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.combobox_port_2.customContextMenuRequested.connect(self.show_port_context_menu)
-
-    def populate_com_ports(self):
-        """Mevcut COM portlarını tespit eder ve dropdown'ı doldurur"""
-        try:
-            available_ports = get_available_ports()
-            self.combobox_port_2.clear()
-            
-            if available_ports:
-                for port in available_ports:
-                    self.combobox_port_2.addItem(port)
-                print(f"Mevcut COM portları: {available_ports}")
-            else:
-                self.combobox_port_2.addItem("COM port bulunamadı")
-                print("Hiç COM port bulunamadı!")
-        except Exception as e:
-            print(f"COM port tespit hatası: {e}")
-            self.combobox_port_2.addItem("Hata")
-
-    def show_port_context_menu(self, position):
-        """COM port dropdown'ı için sağ tık menüsü"""
-        context_menu = QMenu()
-        refresh_action = context_menu.addAction("Portları Yenile")
-        action = context_menu.exec_(self.combobox_port_2.mapToGlobal(position))
-        
-        if action == refresh_action:
-            self.populate_com_ports()
 
     def connect_serial(self):
         port = self.combobox_port_2.currentText()
-        
-        # Port seçimi kontrolü
-        if not port or port == "COM port bulunamadı" or port == "Hata":
-            print("Geçerli bir COM port seçilmedi!")
-            self.label_connection_status_2.setText("Durum: Port seçilmedi")
-            self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
-            return
-            
         baud = int(self.combobox_baud_2.currentText())
 
         try:
             self.serial_thread = SerialReader(port, baud)
             self.serial_thread.data_received.connect(self.process_telemetry_line)
+            self.serial_thread.connection_failed.connect(self.handle_serial_error)
+            self.serial_thread.connection_successful.connect(lambda: self.on_serial_connected(port))
+
             self.serial_thread.start()
 
             self.label_connection_status_2.setText("Durum: Bağlı")
             self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
             self.start_connection_timer()
-            print(f"Başarıyla {port} portuna bağlanıldı")
         except Exception as e:
-            print(f"Bağlantı hatası: {e}")
             self.label_connection_status_2.setText("Durum: Bağlantı hatası")
             self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
+            print(f"Bağlantı kurulurken hata: {e}")
 
     def disconnect_serial(self):
         if self.serial_thread:
@@ -209,3 +170,22 @@ class MainWindow(QWidget):
 
     def process_telemetry_line(self, line):
         print("Gelen veri:", line)  # Test için
+
+    def handle_serial_error(self, error_msg):
+        print(f"Bağlantı hatası: {error_msg}")
+
+        # Bağlantı başarısız olduğu için GUI'yi eski haline döndür
+        self.label_connection_status_2.setText("Durum: Bağlantı Hatası")
+        self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
+        self.stop_connection_timer()
+
+        # Thread'i sonlandır
+        if self.serial_thread:
+            self.serial_thread.running = False
+            self.serial_thread = None
+
+    def on_serial_connected(self, port):
+        print(f"{port} portuna başarıyla bağlanıldı.")  # Sadece gerçekten bağlandıysa yazılır
+        self.label_connection_status_2.setText("Durum: Bağlı")
+        self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
+        self.start_connection_timer()
