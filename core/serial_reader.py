@@ -2,7 +2,7 @@ from PyQt5.QtCore import QThread, pyqtSignal
 import serial
 
 class SerialReader(QThread):
-    data_received = pyqtSignal(str)
+    data_received = pyqtSignal(bytes)
     connection_failed = pyqtSignal(str)
     connection_successful = pyqtSignal()
 
@@ -15,13 +15,30 @@ class SerialReader(QThread):
     def run(self):
         try:
             with serial.Serial(self.port, self.baudrate, timeout=1) as ser:
-                self.connection_successful.emit()  # Başarılı bağlantı sinyali
+                self.connection_successful.emit()
+                buffer = bytearray()
+
                 while self.running:
-                    line = ser.readline().decode('utf-8', errors='ignore').strip()
-                    if line:
-                        self.data_received.emit(line)
+                    if ser.in_waiting > 0:
+                        byte = ser.read(1)
+                        if byte:
+                            buffer += byte
+
+                            # HEADER kontrolü
+                            if len(buffer) >= 2 and buffer[0:2] != b'\xCD\xAB':
+                                buffer.clear()
+                                continue
+
+                            # LENGTH alanı geldiyse (3. byte), paketin tamamı hesaplanabilir
+                            if len(buffer) >= 3:
+                                length = buffer[2]
+                                if len(buffer) >= length:
+                                    packet = bytes(buffer[:length])
+                                    buffer = buffer[length:]
+                                    self.data_received.emit(packet)
+
         except Exception as e:
-            self.connection_failed.emit(str(e))  # Hata durumunu sinyalle bildir
+            self.connection_failed.emit(str(e))
 
     def stop(self):
         self.running = False
