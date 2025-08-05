@@ -24,6 +24,6 @@ def append_to_csv(file_path, data_list):
     """
     Verilen listeyi belirtilen CSV dosyasına ekler.
     """
-    with open(file_path, mode='a', newline='') as file:
+    with open(file_path, mode='a', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         writer.writerow(data_list)

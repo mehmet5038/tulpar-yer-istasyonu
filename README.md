@@ -4,5 +4,5 @@ Bu repo Tulpar takımının Model Uydu yarışması için hazırladığı yer is
 Bu proje Python 3.11'e ihtiyaç duyar.
 ```bash
   pip install -r requirements.txt
-  python .\app\main.py
+  python main.py
 ```

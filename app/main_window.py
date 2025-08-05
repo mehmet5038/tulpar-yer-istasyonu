@@ -45,7 +45,7 @@ class MainWindow(QWidget):
 
         os.makedirs("csv_logs", exist_ok=True)
         self.csv_filename = os.path.join("csv_logs", f"telemetri_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv")
-        with open(self.csv_filename, mode='w', newline='') as file:
+        with open(self.csv_filename, mode='w', newline='', encoding='utf-8') as file:
             writer = csv.writer(file)
             writer.writerow(self.telemetry_headers)
 
