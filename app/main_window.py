@@ -24,10 +24,6 @@ class MainWindow(QWidget):
         self.button_connect_1.clicked.connect(self.connect_serial)
         self.button_disconnect_1.clicked.connect(self.disconnect_serial)
 
-        self.connection_seconds = 0
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.update_connection_time)
-
         # Haritayı oluştur ve göster
         load_map(self, 39.92077, 32.85411)  # Örn: Ankara
 
@@ -105,10 +101,10 @@ class MainWindow(QWidget):
         self.timer.stop()
         self.label_connection_time_2.setText("Süre: 00:00")
 
-    def update_connection_time(self):
+    def update_connection_timer(self):
         self.connection_seconds += 1
         minutes, seconds = divmod(self.connection_seconds, 60)
-        self.label_connection_time_2.setText(f"Süre: {minutes:02}:{seconds:02}")
+        self.label_connection_time_2.setText(f"{minutes:02d}:{seconds:02d}")
 
     def load_and_plot_telemetry(self, path):
         with open(path, newline='', encoding='utf-8') as file:
@@ -188,4 +184,8 @@ class MainWindow(QWidget):
         print(f"{port} portuna başarıyla bağlanıldı.")  # Sadece gerçekten bağlandıysa yazılır
         self.label_connection_status_2.setText("Durum: Bağlı")
         self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
+        self.start_connection_timer()
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update_connection_timer)
         self.start_connection_timer()

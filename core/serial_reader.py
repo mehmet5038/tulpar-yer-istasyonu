@@ -15,8 +15,8 @@ class SerialReader(QThread):
     def run(self):
         try:
             with serial.Serial(self.port, self.baudrate, timeout=1) as ser:
+                self.connection_successful.emit()  # Başarılı bağlantı sinyali
                 while self.running:
-                    self.connection_successful.emit()  # Başarılı bağlantı sinyali
                     line = ser.readline().decode('utf-8', errors='ignore').strip()
                     if line:
                         self.data_received.emit(line)
