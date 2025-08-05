@@ -8,6 +8,7 @@ def init_camera_system(instance):
     instance.timer = QTimer()
     instance.recording = False
     instance.video_writer = None
+    instance.camera_active = False  # Kamera durumu için flag
 
     instance.button_camera_start.clicked.connect(lambda: start_camera(instance))
     instance.button_camera_stop.clicked.connect(lambda: stop_camera(instance))
@@ -18,30 +19,41 @@ def init_camera_system(instance):
 
 def start_camera(instance):
     instance.cap = cv2.VideoCapture(0)
+    if not instance.cap.isOpened():
+        print("Hata: Kamera açılamadı.")
+        instance.cap = None
+        return
+    instance.camera_active = True
     instance.timer.start(30)
 
 
 def update_frame(instance):
+    if not instance.camera_active or instance.cap is None:
+        return
     ret, frame = instance.cap.read()
-    if ret:
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        h, w, ch = rgb.shape
-        qimg = QImage(rgb.data, w, h, ch * w, QImage.Format_RGB888)
-        scaled_pixmap = QPixmap.fromImage(qimg).scaled(
-            instance.label_camera.size(),
-            Qt.KeepAspectRatio,
-            Qt.SmoothTransformation
-        )
-        instance.label_camera.setPixmap(scaled_pixmap)
+    if not ret:
+        print("Hata: Kameradan frame okunamadı.")
+        return
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    h, w, ch = rgb.shape
+    qimg = QImage(rgb.data, w, h, ch * w, QImage.Format_RGB888)
+    scaled_pixmap = QPixmap.fromImage(qimg).scaled(
+        instance.label_camera.size(),
+        Qt.KeepAspectRatio,
+        Qt.SmoothTransformation
+    )
+    instance.label_camera.setPixmap(scaled_pixmap)
 
-        if instance.recording and instance.video_writer is not None:
-            instance.video_writer.write(frame)
+    if instance.recording and instance.video_writer is not None:
+        instance.video_writer.write(frame)
 
 
 def stop_camera(instance):
     instance.timer.stop()
+    instance.camera_active = False
     if instance.cap:
         instance.cap.release()
+        instance.cap = None
     instance.label_camera.clear()
 
 
