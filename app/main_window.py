@@ -64,6 +64,9 @@ class MainWindow(QWidget):
 
         self.serial_thread = None
 
+        self.latest_rhrh = 0x00
+        self.latest_rhrh_bits = "00000000"
+
     def connect_serial(self):
         port = self.combobox_port_2.currentText()
         baud = int(self.combobox_baud_2.currentText())
@@ -114,6 +117,9 @@ class MainWindow(QWidget):
             bits.append(combo.currentText())
 
         bit_string = ''.join(bits)
+        self.latest_rhrh_bits = bit_string
+        self.latest_rhrh = int(bit_string, 2)
+
         self.label_command_status.setText(f"Komut: {bit_string}")
 
         try:
@@ -154,15 +160,18 @@ class MainWindow(QWidget):
             return
 
         row = [
-            parsed["PAKET"], parsed["STATU"], parsed["HATA"],
+            parsed["PAKET"], parsed["STATU"], "------",
             f"{int(parsed['GUN']):02d}/{int(parsed['AY']):02d}/{int(parsed['YIL']):02d} {int(parsed['SAAT']):02d}:{int(parsed['DAK']):02d}:{int(parsed['SAN']):02d}",
             parsed["BASINC1"], parsed["BASINC2"],
             parsed["YUK1"], parsed["YUK2"],
             parsed["FARK"], parsed["INIS_HIZI"], parsed["SICAKLIK"],
             parsed["VOLTAJ"], parsed["LAT"], parsed["LON"], parsed["ALT"],
             parsed["PITCH"], parsed["ROLL"], parsed["YAW"],
-            f"{int(parsed['RHRH']):04X}", parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
+            self.latest_rhrh_bits, parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
         ]
+
+        # ARAS analizi sonrası hata kodunu satıra yaz
+        row[2] = evaluate_aras_status(self, row)
 
         # Tabloya ekle
         add_telemetry_row(self.telemetry_table, row)
