@@ -11,60 +11,83 @@ def xor_crc(data: bytes) -> int:
     return crc
 
 def generate_packet(packet_id: int) -> bytes:
-    HEADER = int(0xABCD)
-    FINISH = int(0xBADE)
-    TEAM_NO = int(450212345)
-
+    HEADER = 0xABCD
+    FINISH = 0xBADE
+    TEAM_NO = 295272
     now = datetime.datetime.now()
 
-    uydu_status = int(4)
-    error_code = int(0)
-    day, month, year = int(now.day), int(now.month), int(now.year % 100)
-    hour, minute, second = int(now.hour), int(now.minute), int(now.second)
+    # --- Uçuş senaryosu ---
+    # 0–30 sn: uçuşa hazır (bekleme)
+    # 30–90 sn: yükselme (2000 m’ye kadar)
+    # 90–120 sn: taşıyıcı inişi (600 m’ye kadar)
+    # 120–150 sn: ayrılma (yük taşıyıcıdan ayrılır)
+    # 150–270 sn: görev yükü inişi (600 → 0 m)
+    # 270–300 sn: yere temastan sonra kurtarma
+
+    # Yükseklik senaryosu (2km’ye kadar yükselme, sonra azalan)
+    time_sec = packet_id
+    if time_sec < 30:
+        altitude = 0
+        status = 0
+    elif time_sec < 90:
+        altitude = (time_sec - 30) / 60 * 2000
+        status = 1
+    elif time_sec < 120:
+        altitude = 2000 - ((time_sec - 90) / 30 * 1400)
+        status = 2
+    elif time_sec < 150:
+        altitude = 600
+        status = 3
+    elif time_sec < 270:
+        altitude = 600 - ((time_sec - 150) / 120 * 600)
+        status = 4
+    else:
+        altitude = 0
+        status = 5
 
     def f(lo, hi): return float(random.uniform(lo, hi))
 
     data = dict(
         pressure1=f(95000, 101000),
         pressure2=f(95000, 101000),
-        height1=f(100, 400),
-        height2=f(100, 400),
+        height1=altitude,
+        height2=altitude + f(0, 5),  # ±5 m fark
         descent_speed=f(6, 14),
-        temp=f(-10, 40),
-        voltage=f(6.5, 8.4),
-        lat=f(38, 42),
-        lon=f(26, 30),
-        alt=f(100, 800),
-        pitch=f(-90, 90),
-        roll=f(-180, 180),
-        yaw=f(-180, 180),
-        iot1=f(20, 40),
-        iot2=f(20, 40),
+        temp=f(5, 25),  # İç Anadolu - Eylül
+        voltage=f(7.4, 8.4),
+        lat=f(37.52, 37.54),  # İç Anadolu enlemi
+        lon=f(33.21, 33.23),  # İç Anadolu boylamı
+        alt=altitude + f(0, 10),
+        pitch=f(-10, 10),
+        roll=f(25, 45),
+        yaw=f(340, 360),
+        iot1=f(22, 28),
+        iot2=f(22, 28),
     )
-    diff = float(abs(data["height1"] - data["height2"]))
-    rhrh = int(0x7A2B)
+
+    diff = abs(data["height1"] - data["height2"])
+    rhrh = 0x0000
+    error_code = 000000
+
+    day, month, year = now.day, now.month, now.year % 100
+    hour, minute, second = now.hour, now.minute, now.second
 
     format_str = "<H B H B B B B B B B f f f f f f f f f f f f f f f H f f I H"
     values = (
-        int(HEADER),
-        int(0),  # Length placeholder
-        int(packet_id),
-        int(uydu_status),
-        int(error_code),
-        int(day), int(month), int(year),
-        int(hour), int(minute), int(second),
-        float(data["pressure1"]), float(data["pressure2"]),
-        float(data["height1"]), float(data["height2"]),
-        float(diff),
-        float(data["descent_speed"]),
-        float(data["temp"]),
-        float(data["voltage"]),
-        float(data["lat"]), float(data["lon"]), float(data["alt"]),
-        float(data["pitch"]), float(data["roll"]), float(data["yaw"]),
-        int(rhrh),
-        float(data["iot1"]), float(data["iot2"]),
-        int(TEAM_NO),
-        int(FINISH)
+        HEADER, 0, packet_id, status, error_code,
+        day, month, year,
+        hour, minute, second,
+        data["pressure1"], data["pressure2"],
+        data["height1"], data["height2"],
+        diff,
+        data["descent_speed"],
+        data["temp"],
+        data["voltage"],
+        data["lat"], data["lon"], data["alt"],
+        data["pitch"], data["roll"], data["yaw"],
+        rhrh,
+        data["iot1"], data["iot2"],
+        TEAM_NO, FINISH
     )
 
     packet_without_crc = struct.pack(format_str, *values)
