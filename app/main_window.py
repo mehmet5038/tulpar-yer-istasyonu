@@ -167,10 +167,46 @@ class MainWindow(QWidget):
             self.countdown_timer.stop()
 
     def process_telemetry_line(self, raw_bytes):
+        print(f"Processing packet: {len(raw_bytes)} bytes")
         parsed = parse_packet(raw_bytes)
         if not parsed:
             print("Geçersiz paket")
             return
+
+        row = [
+            parsed["PAKET"], parsed["STATU"], parsed["HATA"],
+            f"{int(parsed['GUN']):02d}/{int(parsed['AY']):02d}/{int(parsed['YIL']):02d} {int(parsed['SAAT']):02d}:{int(parsed['DAK']):02d}:{int(parsed['SAN']):02d}",
+            parsed["BASINC1"], parsed["BASINC2"],
+            parsed["YUK1"], parsed["YUK2"],
+            parsed["FARK"], parsed["INIS_HIZI"], parsed["SICAKLIK"],
+            parsed["VOLTAJ"], parsed["LAT"], parsed["LON"], parsed["ALT"],
+            parsed["PITCH"], parsed["ROLL"], parsed["YAW"],
+            f"{int(parsed['RHRH']):04X}", parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
+        ]
+
+        # Tabloya ekle
+        add_telemetry_row(self.telemetry_table, row)
+
+        # CSV'ye kaydet
+        append_to_csv(self.csv_filename, row)
+
+        # ARAS güncelle
+        evaluate_aras_status(self, row)
+
+        # PRY yönelim simülasyonu
+        update_attitude_display(self, pitch=parsed["PITCH"], roll=parsed["ROLL"], yaw=parsed["YAW"])
+
+        # Harita
+        load_map(self, parsed["LAT"], parsed["LON"])
+
+        # Grafikler (son 30 kayıt üzerinden)
+        if not hasattr(self, "telemetry_buffer"):
+            self.telemetry_buffer = []
+        self.telemetry_buffer.append(row)
+        self.telemetry_buffer = self.telemetry_buffer[-30:]
+
+        plot_telemetry_graphs(self, self.telemetry_buffer)
+
 
     def handle_serial_error(self, error_msg):
         print(f"Bağlantı hatası: {error_msg}")

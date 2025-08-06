@@ -24,17 +24,20 @@ class SerialReader(QThread):
                         if byte:
                             buffer += byte
 
-                            # HEADER kontrolü
-                            if len(buffer) >= 2 and buffer[0:2] != b'\xCD\xAB':
-                                buffer.clear()
-                                continue
+                            # HEADER kontrolü - en az 2 byte varsa kontrol et
+                            if len(buffer) >= 2:
+                                if buffer[0:2] != b'\xCD\xAB':
+                                    # Header bulunamadı, buffer'ı temizle ve devam et
+                                    buffer = buffer[1:]
+                                    continue
 
                             # LENGTH alanı geldiyse (3. byte), paketin tamamı hesaplanabilir
                             if len(buffer) >= 3:
                                 length = buffer[2]
-                                if len(buffer) >= length:
+                                if length > 0 and len(buffer) >= length:
                                     packet = bytes(buffer[:length])
                                     buffer = buffer[length:]
+                                    print(f"Received packet: {len(packet)} bytes")
                                     self.data_received.emit(packet)
 
         except Exception as e:
