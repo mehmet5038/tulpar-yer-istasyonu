@@ -13,6 +13,8 @@ from core.aras import evaluate_aras_status
 from core.camera import init_camera_system
 from core.model import update_attitude_display
 from core.serial_reader import SerialReader
+from core.parser import parse_packet
+
 
 class MainWindow(QWidget):
     def __init__(self):
@@ -164,8 +166,11 @@ class MainWindow(QWidget):
             self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
             self.countdown_timer.stop()
 
-    def process_telemetry_line(self, line):
-        print("Gelen veri:", line)  # Test için
+    def process_telemetry_line(self, raw_bytes):
+        parsed = parse_packet(raw_bytes)
+        if not parsed:
+            print("Geçersiz paket")
+            return
 
     def handle_serial_error(self, error_msg):
         print(f"Bağlantı hatası: {error_msg}")
