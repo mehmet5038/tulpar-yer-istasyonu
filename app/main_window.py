@@ -111,46 +111,54 @@ class MainWindow(QWidget):
         self.label_connection_time_2.setText(f"{minutes:02d}:{seconds:02d}")
 
     def send_telecommand(self):
-        bits = []
-        for i in range(8):
-            combo = getattr(self, f"combo_bit_{i}")
-            bits.append(combo.currentText())
+        r1 = self.combo_r1.currentText()
+        h1 = self.combo_h1.currentText()
+        r2 = self.combo_r2.currentText()
+        h2 = self.combo_h2.currentText()
 
-        bit_string = ''.join(bits)
-        self.latest_rhrh_bits = bit_string
-        self.latest_rhrh = int(bit_string, 2)
-
-        self.label_command_status.setText(f"Komut: {bit_string}")
+        komut_str = f"{r1}{h1}{r2}{h2}"
+        self.latest_rhrh_string = komut_str
 
         try:
-            komut_byte = int(bit_string, 2)
-            yanma_suresi = komut_byte >> 3
-            renk_kodu = komut_byte & 0b111
+            encoded = (ord(r1) << 24) | (ord(h1) << 16) | (ord(r2) << 8) | ord(h2)
+            self.rhrh_to_write = encoded
+        except Exception:
+            self.label_command_status.setText("Komut kodlama hatası!")
+            return
 
-            if renk_kodu == 0 and yanma_suresi > 0:
-                self.label_led_output.setStyleSheet("background-color: blue; border: 1px solid black;")
-                self.kalan_sure = yanma_suresi
-                self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
-
-                # Geri sayım başlat
-                self.countdown_timer = QTimer()
-                self.countdown_timer.timeout.connect(self.countdown_telecommand)
-                self.countdown_timer.start(1000)
-            else:
-                self.label_countdown.setText("Kalan: -")
-                print("Desteklenmeyen renk veya süre 0.")
-
+        self.label_command_status.setText(f"Komut: {komut_str}")
+        
+        try:
+            self.sure1 = int(r1)
+            self.sure2 = int(r2)
         except ValueError:
-            self.label_command_status.setText("Hatalı bit dizisi!")
-    
+            self.label_countdown.setText("Geçersiz süre")
+            return
+
+        self.filtre1 = h1
+        self.filtre2 = h2
+        self.label_countdown.setText(f"{self.sure1}s: {h1} filtresi")
+
+        self.filtre_aktif_index = 1
+        self.kalan_sure = self.sure1
+        self.countdown_timer = QTimer()
+        self.countdown_timer.timeout.connect(self.countdown_filtresel)
+        self.countdown_timer.start(1000)
+        
+        self.set_filtresel_color(h1)
+
     def countdown_telecommand(self):
         self.kalan_sure -= 1
         if self.kalan_sure > 0:
             self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
         else:
+            # Süre bitti
             self.label_countdown.setText("Kalan: 0")
             self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
             self.countdown_timer.stop()
+
+            # Komut etiketi temizlensin
+            self.label_command_status.setText("Komut: ----")
 
     def process_telemetry_line(self, raw_bytes):
         print(f"Processing packet: {len(raw_bytes)} bytes")
@@ -158,6 +166,11 @@ class MainWindow(QWidget):
         if not parsed:
             print("Geçersiz paket")
             return
+
+        # RHRH değeri korunur ama sadece süredeyken gösterilir
+        aktif_kaldi_mi = getattr(self, "kalan_sure", 0) > 0 or getattr(self, "filtre_aktif_index", 0) == 2
+
+        rhrh_str = self.latest_rhrh_string if aktif_kaldi_mi else "----"
 
         row = [
             parsed["PAKET"], parsed["STATU"], "------",
@@ -167,11 +180,12 @@ class MainWindow(QWidget):
             parsed["FARK"], parsed["INIS_HIZI"], parsed["SICAKLIK"],
             parsed["VOLTAJ"], parsed["LAT"], parsed["LON"], parsed["ALT"],
             parsed["PITCH"], parsed["ROLL"], parsed["YAW"],
-            self.latest_rhrh_bits, parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
+            rhrh_str, parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
         ]
 
         # ARAS analizi sonrası hata kodunu satıra yaz
         row[2] = evaluate_aras_status(self, row)
+
 
         # Tabloya ekle
         add_telemetry_row(self.telemetry_table, row)
@@ -218,3 +232,48 @@ class MainWindow(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_connection_timer)
         self.start_connection_timer()
+    
+    def countdown_filtresel(self):
+        self.kalan_sure -= 1
+        if self.kalan_sure > 0:
+            aktif = self.filtre1 if self.filtre_aktif_index == 1 else self.filtre2
+            self.label_countdown.setText(f"Kalan: {self.kalan_sure}s ({aktif})")
+        else:
+            if self.filtre_aktif_index == 1:
+                # İkinci filtreye geç
+                self.filtre_aktif_index = 2
+                self.kalan_sure = self.sure2
+                self.label_countdown.setText(f"{self.kalan_sure}s: {self.filtre2} filtresi")
+                self.set_filtresel_color(self.filtre2)
+            else:
+                # Süre bitti
+                self.label_countdown.setText("Kalan: 0")
+                self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
+                self.countdown_timer.stop()
+
+                # Durumları sıfırla
+                self.kalan_sure = 0
+                self.filtre_aktif_index = 0
+                self.latest_rhrh_string = "----"
+                self.label_command_status.setText("Komut: ----")
+
+    def set_filtresel_color(self, f):
+        renk_haritasi = {
+            "M": "maroon",
+            "F": "darkgreen",
+            "N": "navy",
+            "R": "lightcoral",
+            "G": "lightgreen",
+            "B": "lightskyblue",
+            "P": "purple",
+            "Y": "goldenrod",
+            "C": "cyan"
+        }
+
+        if self.filtre_aktif_index == 1:
+            kod = self.filtre1
+        else:
+            kod = self.filtre2
+
+        renk = renk_haritasi.get(kod, "gray")
+        self.label_led_output.setStyleSheet(f"background-color: {renk}; border: 1px solid black;")
