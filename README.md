@@ -6,3 +6,10 @@ Bu proje Python 3.11'e ihtiyaç duyar.
   pip install -r requirements.txt
   python main.py
 ```
+## Uydu Simülasyonu
+Uydu mocklamak için adımlar:
+- Com0Com ile seri port emüle edilir.
+- Gerekli port ayarları yapılır.
+```bash
+  python mock_satellite_bin.py
+```

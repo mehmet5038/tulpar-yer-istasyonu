@@ -116,8 +116,8 @@ class MainWindow(QWidget):
         r2 = self.combo_r2.currentText()
         h2 = self.combo_h2.currentText()
 
-        komut_str = f"{r1}{h1}{r2}{h2}"
-        self.latest_rhrh_string = komut_str
+        command_str = f"{r1}{h1}{r2}{h2}"
+        self.latest_rhrh_string = command_str
 
         try:
             encoded = (ord(r1) << 24) | (ord(h1) << 16) | (ord(r2) << 8) | ord(h2)
@@ -126,31 +126,31 @@ class MainWindow(QWidget):
             self.label_command_status.setText("Komut kodlama hatası!")
             return
 
-        self.label_command_status.setText(f"Komut: {komut_str}")
+        self.label_command_status.setText(f"Komut: {command_str}")
         
         try:
-            self.sure1 = int(r1)
-            self.sure2 = int(r2)
+            self.time1 = int(r1)
+            self.time2 = int(r2)
         except ValueError:
             self.label_countdown.setText("Geçersiz süre")
             return
 
-        self.filtre1 = h1
-        self.filtre2 = h2
-        self.label_countdown.setText(f"{self.sure1}s: {h1} filtresi")
+        self.filter1 = h1
+        self.filter2 = h2
+        self.label_countdown.setText(f"{self.time1}s: {h1} filtresi")
 
-        self.filtre_aktif_index = 1
-        self.kalan_sure = self.sure1
+        self.filter_active_index = 1
+        self.remaining_time = self.time1
         self.countdown_timer = QTimer()
-        self.countdown_timer.timeout.connect(self.countdown_filtresel)
+        self.countdown_timer.timeout.connect(self.countdown_filter)
         self.countdown_timer.start(1000)
         
-        self.set_filtresel_color(h1)
+        self.set_filter_color(h1)
 
     def countdown_telecommand(self):
-        self.kalan_sure -= 1
-        if self.kalan_sure > 0:
-            self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
+        self.remaining_time -= 1
+        if self.remaining_time > 0:
+            self.label_countdown.setText(f"Kalan: {self.remaining_time} s")
         else:
             # Süre bitti
             self.label_countdown.setText("Kalan: 0")
@@ -168,9 +168,9 @@ class MainWindow(QWidget):
             return
 
         # RHRH değeri korunur ama sadece süredeyken gösterilir
-        aktif_kaldi_mi = getattr(self, "kalan_sure", 0) > 0 or getattr(self, "filtre_aktif_index", 0) == 2
+        is_active_left = getattr(self, "remaining_time", 0) > 0 or getattr(self, "filter_active_index", 0) == 2
 
-        rhrh_str = self.latest_rhrh_string if aktif_kaldi_mi else "----"
+        rhrh_str = self.latest_rhrh_string if is_active_left else "----"
 
         row = [
             parsed["PAKET"], parsed["STATU"], "------",
@@ -233,18 +233,18 @@ class MainWindow(QWidget):
         self.timer.timeout.connect(self.update_connection_timer)
         self.start_connection_timer()
     
-    def countdown_filtresel(self):
-        self.kalan_sure -= 1
-        if self.kalan_sure > 0:
-            aktif = self.filtre1 if self.filtre_aktif_index == 1 else self.filtre2
-            self.label_countdown.setText(f"Kalan: {self.kalan_sure}s ({aktif})")
+    def countdown_filter(self):
+        self.remaining_time -= 1
+        if self.remaining_time > 0:
+            active = self.filter1 if self.filter_active_index == 1 else self.filter2
+            self.label_countdown.setText(f"Kalan: {self.remaining_time}s ({active})")
         else:
-            if self.filtre_aktif_index == 1:
+            if self.filter_active_index == 1:
                 # İkinci filtreye geç
-                self.filtre_aktif_index = 2
-                self.kalan_sure = self.sure2
-                self.label_countdown.setText(f"{self.kalan_sure}s: {self.filtre2} filtresi")
-                self.set_filtresel_color(self.filtre2)
+                self.filter_active_index = 2
+                self.remaining_time = self.time2
+                self.label_countdown.setText(f"{self.remaining_time}s: {self.filter2} filtresi")
+                self.set_filter_color(self.filter2)
             else:
                 # Süre bitti
                 self.label_countdown.setText("Kalan: 0")
@@ -252,13 +252,13 @@ class MainWindow(QWidget):
                 self.countdown_timer.stop()
 
                 # Durumları sıfırla
-                self.kalan_sure = 0
-                self.filtre_aktif_index = 0
+                self.remaining_time = 0
+                self.filter_active_index = 0
                 self.latest_rhrh_string = "----"
                 self.label_command_status.setText("Komut: ----")
 
-    def set_filtresel_color(self, f):
-        renk_haritasi = {
+    def set_filter_color(self, f):
+        color_map = {
             "M": "maroon",
             "F": "darkgreen",
             "N": "navy",
@@ -270,10 +270,10 @@ class MainWindow(QWidget):
             "C": "cyan"
         }
 
-        if self.filtre_aktif_index == 1:
-            kod = self.filtre1
+        if self.filter_active_index == 1:
+            kod = self.filter1
         else:
-            kod = self.filtre2
+            kod = self.filter2
 
-        renk = renk_haritasi.get(kod, "gray")
+        renk = color_map.get(kod, "gray")
         self.label_led_output.setStyleSheet(f"background-color: {renk}; border: 1px solid black;")
