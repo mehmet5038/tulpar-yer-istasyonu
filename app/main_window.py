@@ -99,6 +99,7 @@ class MainWindow(QWidget):
 
     def stop_connection_timer(self):
         self.timer.stop()
+        self.timer.timeout.disconnect()
         self.label_connection_time_2.setText("Süre: 00:00")
 
     def update_connection_timer(self):
@@ -204,7 +205,6 @@ class MainWindow(QWidget):
         print(f"{port} portuna başarıyla bağlanıldı.")  # Sadece gerçekten bağlandıysa yazılır
         self.label_connection_status_2.setText("Durum: Bağlı")
         self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
-        self.start_connection_timer()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_connection_timer)
