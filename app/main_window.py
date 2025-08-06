@@ -1,5 +1,5 @@
 from PyQt5 import uic
-from PyQt5.QtWidgets import QWidget
+from PyQt5.QtWidgets import QWidget, QMenu
 from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QPixmap
 import os
@@ -12,6 +12,8 @@ from core.graphs import plot_telemetry_graphs
 from core.aras import evaluate_aras_status
 from core.camera import init_camera_system
 from core.model import update_attitude_display
+from core.serial_reader import SerialReader
+from core.parser import parse_packet
 
 
 class MainWindow(QWidget):
@@ -23,10 +25,6 @@ class MainWindow(QWidget):
         # UI öğelerine erişim örneği:
         self.button_connect_1.clicked.connect(self.connect_serial)
         self.button_disconnect_1.clicked.connect(self.disconnect_serial)
-
-        self.connection_seconds = 0
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.update_connection_time)
 
         # Haritayı oluştur ve göster
         load_map(self, 39.92077, 32.85411)  # Örn: Ankara
@@ -56,25 +54,46 @@ class MainWindow(QWidget):
         self.alt_legend = self.alt_plot.addLegend()
         self.iot_temp_legend = self.iot_temp_plot.addLegend()
 
-        self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
-
         self.label_logo_etu_1.setPixmap(QPixmap("assets/logo_etu.png").scaled(
             self.label_logo_etu_1.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
         self.label_logo_tulpar.setPixmap(QPixmap("assets/logo_tulpar_2.png").scaled(
             self.label_logo_tulpar.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
-        self.button_send_command.clicked.connect(self.gonder_telekomut)
+        self.button_send_command.clicked.connect(self.send_telecommand)
 
+        self.serial_thread = None
+
+        self.latest_rhrh = 0x00
+        self.latest_rhrh_bits = "00000000"
 
     def connect_serial(self):
-        self.label_connection_status.setText("Durum: Bağlı")
-        self.connection_indicator.setStyleSheet("background-color: green; border-radius: 10px;")
-        self.start_connection_timer()
+        port = self.combobox_port_2.currentText()
+        baud = int(self.combobox_baud_2.currentText())
+
+        try:
+            self.serial_thread = SerialReader(port, baud)
+            self.serial_thread.data_received.connect(self.process_telemetry_line)
+            self.serial_thread.connection_failed.connect(self.handle_serial_error)
+            self.serial_thread.connection_successful.connect(lambda: self.on_serial_connected(port))
+
+            self.serial_thread.start()
+
+            self.label_connection_status_2.setText("Durum: Bağlı")
+            self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
+            self.start_connection_timer()
+        except Exception as e:
+            self.label_connection_status_2.setText("Durum: Bağlantı hatası")
+            self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
+            print(f"Bağlantı kurulurken hata: {e}")
 
     def disconnect_serial(self):
-        self.label_connection_status.setText("Durum: Kesildi")
-        self.connection_indicator.setStyleSheet("background-color: red; border-radius: 10px;")
+        if self.serial_thread:
+            self.serial_thread.stop()
+            self.serial_thread = None
+
+        self.label_connection_status_2.setText("Durum: Kesildi")
+        self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
         self.stop_connection_timer()
 
     def start_connection_timer(self):
@@ -83,68 +102,178 @@ class MainWindow(QWidget):
 
     def stop_connection_timer(self):
         self.timer.stop()
-        self.label_connection_time.setText("Süre: 00:00")
+        self.timer.timeout.disconnect()
+        self.label_connection_time_2.setText("Süre: 00:00")
 
-    def update_connection_time(self):
+    def update_connection_timer(self):
         self.connection_seconds += 1
         minutes, seconds = divmod(self.connection_seconds, 60)
-        self.label_connection_time.setText(f"Süre: {minutes:02}:{seconds:02}")
+        self.label_connection_time_2.setText(f"{minutes:02d}:{seconds:02d}")
 
-    def load_and_plot_telemetry(self, path):
-        with open(path, newline='', encoding='utf-8') as file:
-            reader = csv.reader(file)
-            headers = next(reader)
-            rows = [row for row in reader]
+    def send_telecommand(self):
+        r1 = self.combo_r1.currentText()
+        h1 = self.combo_h1.currentText()
+        r2 = self.combo_r2.currentText()
+        h2 = self.combo_h2.currentText()
 
-        for row in rows:
-            add_telemetry_row(self.telemetry_table, row)
-            append_to_csv(self.csv_filename, row)
-            hata_kodu = evaluate_aras_status(self, row)
-            update_attitude_display(
-                self,
-                pitch=float(row[15]),
-                roll=float(row[16]),
-                yaw=float(row[17])
-            )
-
-        plot_telemetry_graphs(self, rows)
-
-    def gonder_telekomut(self):
-        bits = []
-        for i in range(8):
-            combo = getattr(self, f"combo_bit_{i}")
-            bits.append(combo.currentText())
-
-        bit_string = ''.join(bits)
-        self.label_command_status.setText(f"Komut: {bit_string}")
+        komut_str = f"{r1}{h1}{r2}{h2}"
+        self.latest_rhrh_string = komut_str
 
         try:
-            komut_byte = int(bit_string, 2)
-            yanma_suresi = komut_byte >> 3
-            renk_kodu = komut_byte & 0b111
+            encoded = (ord(r1) << 24) | (ord(h1) << 16) | (ord(r2) << 8) | ord(h2)
+            self.rhrh_to_write = encoded
+        except Exception:
+            self.label_command_status.setText("Komut kodlama hatası!")
+            return
 
-            if renk_kodu == 0 and yanma_suresi > 0:
-                self.label_led_output.setStyleSheet("background-color: blue; border: 1px solid black;")
-                self.kalan_sure = yanma_suresi
-                self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
-
-                # Geri sayım başlat
-                self.countdown_timer = QTimer()
-                self.countdown_timer.timeout.connect(self.geri_say)
-                self.countdown_timer.start(1000)
-            else:
-                self.label_countdown.setText("Kalan: -")
-                print("Desteklenmeyen renk veya süre 0.")
-
+        self.label_command_status.setText(f"Komut: {komut_str}")
+        
+        try:
+            self.sure1 = int(r1)
+            self.sure2 = int(r2)
         except ValueError:
-            self.label_command_status.setText("Hatalı bit dizisi!")
-    
-    def geri_say(self):
+            self.label_countdown.setText("Geçersiz süre")
+            return
+
+        self.filtre1 = h1
+        self.filtre2 = h2
+        self.label_countdown.setText(f"{self.sure1}s: {h1} filtresi")
+
+        self.filtre_aktif_index = 1
+        self.kalan_sure = self.sure1
+        self.countdown_timer = QTimer()
+        self.countdown_timer.timeout.connect(self.countdown_filtresel)
+        self.countdown_timer.start(1000)
+        
+        self.set_filtresel_color(h1)
+
+    def countdown_telecommand(self):
         self.kalan_sure -= 1
         if self.kalan_sure > 0:
             self.label_countdown.setText(f"Kalan: {self.kalan_sure} s")
         else:
+            # Süre bitti
             self.label_countdown.setText("Kalan: 0")
             self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
             self.countdown_timer.stop()
 
+            # Komut etiketi temizlensin
+            self.label_command_status.setText("Komut: ----")
+
+    def process_telemetry_line(self, raw_bytes):
+        print(f"Processing packet: {len(raw_bytes)} bytes")
+        parsed = parse_packet(raw_bytes)
+        if not parsed:
+            print("Geçersiz paket")
+            return
+
+        # RHRH değeri korunur ama sadece süredeyken gösterilir
+        aktif_kaldi_mi = getattr(self, "kalan_sure", 0) > 0 or getattr(self, "filtre_aktif_index", 0) == 2
+
+        rhrh_str = self.latest_rhrh_string if aktif_kaldi_mi else "----"
+
+        row = [
+            parsed["PAKET"], parsed["STATU"], "------",
+            f"{int(parsed['GUN']):02d}/{int(parsed['AY']):02d}/{int(parsed['YIL']):02d} {int(parsed['SAAT']):02d}:{int(parsed['DAK']):02d}:{int(parsed['SAN']):02d}",
+            parsed["BASINC1"], parsed["BASINC2"],
+            parsed["YUK1"], parsed["YUK2"],
+            parsed["FARK"], parsed["INIS_HIZI"], parsed["SICAKLIK"],
+            parsed["VOLTAJ"], parsed["LAT"], parsed["LON"], parsed["ALT"],
+            parsed["PITCH"], parsed["ROLL"], parsed["YAW"],
+            rhrh_str, parsed["IOT1"], parsed["IOT2"], parsed["TAKIM"]
+        ]
+
+        # ARAS analizi sonrası hata kodunu satıra yaz
+        row[2] = evaluate_aras_status(self, row)
+
+
+        # Tabloya ekle
+        add_telemetry_row(self.telemetry_table, row)
+
+        # CSV'ye kaydet
+        append_to_csv(self.csv_filename, row)
+
+        # ARAS güncelle
+        evaluate_aras_status(self, row)
+
+        # PRY yönelim simülasyonu
+        update_attitude_display(self, pitch=parsed["PITCH"], roll=parsed["ROLL"], yaw=parsed["YAW"])
+
+        # Harita
+        load_map(self, parsed["LAT"], parsed["LON"])
+
+        # Grafikler (son 30 kayıt üzerinden)
+        if not hasattr(self, "telemetry_buffer"):
+            self.telemetry_buffer = []
+        self.telemetry_buffer.append(row)
+        self.telemetry_buffer = self.telemetry_buffer[-30:]
+
+        plot_telemetry_graphs(self, self.telemetry_buffer)
+
+
+    def handle_serial_error(self, error_msg):
+        print(f"Bağlantı hatası: {error_msg}")
+
+        # Bağlantı başarısız olduğu için GUI'yi eski haline döndür
+        self.label_connection_status_2.setText("Durum: Bağlantı Hatası")
+        self.connection_indicator_2.setStyleSheet("background-color: red; border-radius: 10px;")
+        self.stop_connection_timer()
+
+        # Thread'i sonlandır
+        if self.serial_thread:
+            self.serial_thread.running = False
+            self.serial_thread = None
+
+    def on_serial_connected(self, port):
+        print(f"{port} portuna başarıyla bağlanıldı.")  # Sadece gerçekten bağlandıysa yazılır
+        self.label_connection_status_2.setText("Durum: Bağlı")
+        self.connection_indicator_2.setStyleSheet("background-color: green; border-radius: 10px;")
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update_connection_timer)
+        self.start_connection_timer()
+    
+    def countdown_filtresel(self):
+        self.kalan_sure -= 1
+        if self.kalan_sure > 0:
+            aktif = self.filtre1 if self.filtre_aktif_index == 1 else self.filtre2
+            self.label_countdown.setText(f"Kalan: {self.kalan_sure}s ({aktif})")
+        else:
+            if self.filtre_aktif_index == 1:
+                # İkinci filtreye geç
+                self.filtre_aktif_index = 2
+                self.kalan_sure = self.sure2
+                self.label_countdown.setText(f"{self.kalan_sure}s: {self.filtre2} filtresi")
+                self.set_filtresel_color(self.filtre2)
+            else:
+                # Süre bitti
+                self.label_countdown.setText("Kalan: 0")
+                self.label_led_output.setStyleSheet("background-color: lightgray; border: 1px solid black;")
+                self.countdown_timer.stop()
+
+                # Durumları sıfırla
+                self.kalan_sure = 0
+                self.filtre_aktif_index = 0
+                self.latest_rhrh_string = "----"
+                self.label_command_status.setText("Komut: ----")
+
+    def set_filtresel_color(self, f):
+        renk_haritasi = {
+            "M": "maroon",
+            "F": "darkgreen",
+            "N": "navy",
+            "R": "lightcoral",
+            "G": "lightgreen",
+            "B": "lightskyblue",
+            "P": "purple",
+            "Y": "goldenrod",
+            "C": "cyan"
+        }
+
+        if self.filtre_aktif_index == 1:
+            kod = self.filtre1
+        else:
+            kod = self.filtre2
+
+        renk = renk_haritasi.get(kod, "gray")
+        self.label_led_output.setStyleSheet(f"background-color: {renk}; border: 1px solid black;")

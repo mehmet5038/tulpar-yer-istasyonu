@@ -11,8 +11,9 @@ def evaluate_aras_status(self, row):
         lat = float(row[12])
         lon = float(row[13])
 
-        ayrilma_durumu = True  # Bu değer, ayrılma komutunun sonucu olarak güncellenmeli
-        multispektral_aktif = True  # Bu değer de sistemden alınmalı
+        ayrilma_durumu = getattr(self, "ayrilma_durumu", True)
+        multispektral_aktif = getattr(self, "multispektral_aktif", True)
+
 
         #if carrier_speed < 12 or carrier_speed > 14:
         if False:
