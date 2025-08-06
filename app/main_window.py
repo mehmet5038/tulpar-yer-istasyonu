@@ -54,8 +54,6 @@ class MainWindow(QWidget):
         self.alt_legend = self.alt_plot.addLegend()
         self.iot_temp_legend = self.iot_temp_plot.addLegend()
 
-        self.load_and_plot_telemetry("assets/telemetri_ornekleri.csv")
-
         self.label_logo_etu_1.setPixmap(QPixmap("assets/logo_etu.png").scaled(
             self.label_logo_etu_1.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
@@ -107,25 +105,6 @@ class MainWindow(QWidget):
         self.connection_seconds += 1
         minutes, seconds = divmod(self.connection_seconds, 60)
         self.label_connection_time_2.setText(f"{minutes:02d}:{seconds:02d}")
-
-    def load_and_plot_telemetry(self, path):
-        with open(path, newline='', encoding='utf-8') as file:
-            reader = csv.reader(file)
-            headers = next(reader)
-            rows = [row for row in reader]
-
-        for row in rows:
-            add_telemetry_row(self.telemetry_table, row)
-            append_to_csv(self.csv_filename, row)
-            hata_kodu = evaluate_aras_status(self, row)
-            update_attitude_display(
-                self,
-                pitch=float(row[15]),
-                roll=float(row[16]),
-                yaw=float(row[17])
-            )
-
-        plot_telemetry_graphs(self, rows)
 
     def send_telecommand(self):
         bits = []

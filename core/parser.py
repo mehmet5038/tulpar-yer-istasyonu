@@ -33,7 +33,7 @@ def parse_packet(packet_bytes: bytes) -> dict | None:
         format_str = "<H B H B B B B B B B f f f f f f f f f f f f f f f H f f I H"
         unpacked = struct.unpack(format_str, packet_bytes[:-1])  # CRC hariç son 1 byte
         
-        # Check FINISH field from parsed data
+        # Parse edilmiş data'dan FINISH alanını kontrol et
         finish = unpacked[29]  # FINISH 30'uncu alan (indeks 29)
         if finish != 0xBADE:
             print(f"Geçersiz finish: 0x{finish:04X}, beklenen 0xBADE")

@@ -83,7 +83,7 @@ def main():
     try:
         ser = serial.Serial(port, baudrate=baud)
         print(f"{port} portuna bağlandı. Veri gönderimi başlıyor...")
-        packet_id = 1
+        packet_id = 0
         while True:
             packet = generate_packet(packet_id)
             ser.write(packet)
