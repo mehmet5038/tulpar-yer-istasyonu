@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(plan)",
+      "Bash(python -c \"import PyPDF2; print\\('PyPDF2 OK'\\)\")",
+      "Bash(python -c \"import pptx; print\\('python-pptx OK'\\)\")",
+      "Bash(python -c \"import fitz; print\\('PyMuPDF OK'\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(python *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\casper\\\\Desktop\\\\tulpar-yer-istasyonu\" -Filter \"*.py\" -Exclude \".conda\")",
+      "Bash(Select-Object Name, FullName)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\casper\\\\Desktop\" | ForEach-Object { $_.Name })"
+    ]
+  }
+}
