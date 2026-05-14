@@ -1,4 +1,4 @@
-import serial
+import socket
 import struct
 import time
 import random
@@ -101,20 +101,27 @@ def generate_packet(packet_id: int) -> bytes:
     return bytes(packet_with_length)
 
 def main():
-    port = "COM4"  # Yer istasyonunun dinlediği portun eşleşeni
-    baud = 9600
-    try:
-        ser = serial.Serial(port, baudrate=baud)
-        print(f"{port} portuna bağlandı. Veri gönderimi başlıyor...")
-        packet_id = 0
-        while True:
-            packet = generate_packet(packet_id)
-            ser.write(packet)
-            print(f"Paket {packet_id} gönderildi ({len(packet)} byte)")
-            packet_id += 1
-            time.sleep(1)
-    except serial.SerialException as e:
-        print(f"Seri port hatası: {e}")
+    host = "127.0.0.1"
+    port = 5000
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind((host, port))
+        server.listen(1)
+        print(f"TCP sunucu {host}:{port} üzerinde dinliyor, yer istasyonu bekleniyor...")
+        conn, addr = server.accept()
+        with conn:
+            print(f"{addr} bağlandı. Veri gönderimi başlıyor...")
+            packet_id = 0
+            while True:
+                packet = generate_packet(packet_id)
+                try:
+                    conn.sendall(packet)
+                    print(f"Paket {packet_id} gönderildi ({len(packet)} byte)")
+                except BrokenPipeError:
+                    print("Bağlantı kesildi.")
+                    break
+                packet_id += 1
+                time.sleep(1)
 
 if __name__ == "__main__":
     main()
