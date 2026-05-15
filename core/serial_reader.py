@@ -1,4 +1,5 @@
 from PyQt5.QtCore import QThread, pyqtSignal
+import socket
 import serial
 
 class SerialReader(QThread):
@@ -12,36 +13,60 @@ class SerialReader(QThread):
         self.baudrate = baudrate
         self.running = True
 
+    def _is_tcp(self):
+        return ":" in self.port
+
     def run(self):
+        if self._is_tcp():
+            self._run_tcp()
+        else:
+            self._run_serial()
+
+    def _run_tcp(self):
+        host, port_str = self.port.rsplit(":", 1)
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.connect((host, int(port_str)))
+                sock.settimeout(1.0)
+                self.connection_successful.emit()
+                buffer = bytearray()
+                while self.running:
+                    try:
+                        chunk = sock.recv(256)
+                    except socket.timeout:
+                        continue
+                    if not chunk:
+                        break
+                    buffer += chunk
+                    buffer = self._process_buffer(buffer)
+        except Exception as e:
+            self.connection_failed.emit(str(e))
+
+    def _run_serial(self):
         try:
             with serial.Serial(self.port, self.baudrate, timeout=1) as ser:
                 self.connection_successful.emit()
                 buffer = bytearray()
-
                 while self.running:
                     if ser.in_waiting > 0:
                         byte = ser.read(1)
                         if byte:
                             buffer += byte
-
-                            # HEADER kontrolü - en az 2 byte varsa kontrol et
-                            if len(buffer) >= 2:
-                                if buffer[0:2] != b'\xCD\xAB':
-                                    # Header bulunamadı, buffer'ı temizle ve devam et
-                                    buffer = buffer[1:]
-                                    continue
-
-                            # LENGTH alanı geldiyse (3. byte), paketin tamamı hesaplanabilir
-                            if len(buffer) >= 3:
-                                length = buffer[2]
-                                if length > 0 and len(buffer) >= length:
-                                    packet = bytes(buffer[:length])
-                                    buffer = buffer[length:]
-                                    print(f"Received packet: {len(packet)} bytes")
-                                    self.data_received.emit(packet)
-
+                            buffer = self._process_buffer(buffer)
         except Exception as e:
             self.connection_failed.emit(str(e))
+
+    def _process_buffer(self, buffer: bytearray) -> bytearray:
+        if len(buffer) >= 2 and buffer[0:2] != b'\xCD\xAB':
+            return self._process_buffer(buffer[1:])
+        if len(buffer) >= 3:
+            length = buffer[2]
+            if length > 0 and len(buffer) >= length:
+                packet = bytes(buffer[:length])
+                buffer = buffer[length:]
+                print(f"Received packet: {len(packet)} bytes")
+                self.data_received.emit(packet)
+        return buffer
 
     def stop(self):
         self.running = False

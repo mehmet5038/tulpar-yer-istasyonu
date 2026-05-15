@@ -1,0 +1,14 @@
+name: tulpar-yer-istasyonu
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+    - PyQt5==5.15.11
+    - PyQtWebEngine==5.15.7
+    - folium==0.20.0
+    - opencv-python==4.12.0.88
+    - pyqtgraph==0.13.7
+    - pyserial==3.5

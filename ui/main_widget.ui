@@ -226,9 +226,9 @@
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QLabel" name="t_i_h_label">
+      <widget class="QLabel" name="inis_hizi_label">
        <property name="text">
-        <string>T. iniş hızı</string>
+        <string>İniş Hızı</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignCenter</set>
@@ -236,29 +236,9 @@
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="g_i_h_label">
+      <widget class="QLabel" name="gps_konum_label">
        <property name="text">
-        <string>G. iniş hızı</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="basinc_label">
-       <property name="text">
-        <string>Basınç</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="konum_label">
-       <property name="text">
-        <string>Konum</string>
+        <string>GPS Konum</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignCenter</set>
@@ -276,9 +256,9 @@
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="m_sistem_label">
+      <widget class="QLabel" name="acil_parasut_label">
        <property name="text">
-        <string>M. sistem</string>
+        <string>Acil Paraşüt</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignCenter</set>
@@ -326,20 +306,6 @@
      </item>
      <item>
       <widget class="QLabel" name="aras_bit_3">
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="aras_bit_4">
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="aras_bit_5">
        <property name="text">
         <string/>
        </property>
@@ -545,6 +511,14 @@
     </item>
     <item row="0" column="1">
      <widget class="QComboBox" name="combobox_port_2">
+      <property name="editable">
+       <bool>true</bool>
+      </property>
+      <item>
+       <property name="text">
+        <string>127.0.0.1:5000</string>
+       </property>
+      </item>
       <item>
        <property name="text">
         <string>COM3</string>
@@ -745,26 +719,9 @@
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToContents</enum>
        </property>
-       <item>
-        <property name="text">
-         <string>6</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>7</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>8</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>9</string>
-        </property>
-       </item>
+       <item><property name="text"><string>0</string></property></item>
+       <item><property name="text"><string>1</string></property></item>
+       <item><property name="text"><string>2</string></property></item>
       </widget>
      </item>
      <item>
@@ -772,51 +729,9 @@
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToContents</enum>
        </property>
-       <item>
-        <property name="text">
-         <string>M</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>F</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>N</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>R</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>G</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>B</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>P</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Y</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>C</string>
-        </property>
-       </item>
+       <item><property name="text"><string>R</string></property></item>
+       <item><property name="text"><string>G</string></property></item>
+       <item><property name="text"><string>B</string></property></item>
       </widget>
      </item>
      <item>
@@ -824,26 +739,9 @@
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToContents</enum>
        </property>
-       <item>
-        <property name="text">
-         <string>6</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>7</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>8</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>9</string>
-        </property>
-       </item>
+       <item><property name="text"><string>0</string></property></item>
+       <item><property name="text"><string>1</string></property></item>
+       <item><property name="text"><string>2</string></property></item>
       </widget>
      </item>
      <item>
@@ -851,51 +749,29 @@
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::AdjustToContents</enum>
        </property>
-       <item>
-        <property name="text">
-         <string>M</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>F</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>N</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>R</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>G</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>B</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>P</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Y</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>C</string>
-        </property>
-       </item>
+       <item><property name="text"><string>R</string></property></item>
+       <item><property name="text"><string>G</string></property></item>
+       <item><property name="text"><string>B</string></property></item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_r3">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item><property name="text"><string>0</string></property></item>
+       <item><property name="text"><string>1</string></property></item>
+       <item><property name="text"><string>2</string></property></item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_h3">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+       <item><property name="text"><string>R</string></property></item>
+       <item><property name="text"><string>G</string></property></item>
+       <item><property name="text"><string>B</string></property></item>
       </widget>
      </item>
     </layout>

@@ -1,4 +1,4 @@
-import serial
+import socket
 import struct
 import time
 import random
@@ -11,82 +11,58 @@ def xor_crc(data: bytes) -> int:
     return crc
 
 def generate_packet(packet_id: int) -> bytes:
-    HEADER = 0xABCD
-    FINISH = 0xBADE
+    HEADER  = 0xABCD
+    FINISH  = 0xBADE
     TEAM_NO = 295272
-    now = datetime.datetime.now()
+    now     = datetime.datetime.now()
 
-    # --- Uçuş senaryosu ---
-    # 0–30 sn: uçuşa hazır (bekleme)
-    # 30–90 sn: yükselme (2000 m’ye kadar)
-    # 90–120 sn: taşıyıcı inişi (600 m’ye kadar)
-    # 120–150 sn: ayrılma (yük taşıyıcıdan ayrılır)
-    # 150–270 sn: görev yükü inişi (600 → 0 m)
-    # 270–300 sn: yere temastan sonra kurtarma
+    # Uçuş senaryosu
+    # 0–30 s : bekleme
+    # 30–90 s: yükselme (2000 m)
+    # 90–120 s: iniş başlangıcı (600 m'ye)
+    # 120–150 s: ayrılma
+    # 150–270 s: görev yükü inişi
+    # 270–300 s: kurtarma
 
-    # Yükseklik senaryosu (2km’ye kadar yükselme, sonra azalan)
-    time_sec = packet_id
-    if time_sec < 30:
-        altitude = 0
-        status = 0
-    elif time_sec < 90:
-        altitude = (time_sec - 30) / 60 * 2000
-        status = 1
-    elif time_sec < 120:
-        altitude = 2000 - ((time_sec - 90) / 30 * 1400)
-        status = 2
-    elif time_sec < 150:
-        altitude = 600
-        status = 3
-    elif time_sec < 270:
-        altitude = 600 - ((time_sec - 150) / 120 * 600)
-        status = 4
+    t = packet_id
+    if t < 30:
+        altitude, status = 0, 0
+    elif t < 90:
+        altitude, status = (t - 30) / 60 * 2000, 1
+    elif t < 120:
+        altitude, status = 2000 - (t - 90) / 30 * 1400, 2
+    elif t < 150:
+        altitude, status = 600, 3
+    elif t < 270:
+        altitude, status = 600 - (t - 150) / 120 * 600, 4
     else:
-        altitude = 0
-        status = 5
+        altitude, status = 0, 5
 
     def f(lo, hi): return float(random.uniform(lo, hi))
 
-    data = dict(
-        pressure1=f(95000, 101000),
-        pressure2=f(95000, 101000),
-        height1=altitude,
-        height2=altitude + f(0, 5),  # ±5 m fark
-        descent_speed=f(6, 14),
-        temp=f(5, 25),  # İç Anadolu - Eylül
-        voltage=f(7.4, 8.4),
-        lat=f(37.52, 37.54),  # İç Anadolu enlemi
-        lon=f(33.21, 33.23),  # İç Anadolu boylamı
-        alt=altitude + f(0, 10),
-        pitch=f(-10, 10),
-        roll=f(25, 45),
-        yaw=f(340, 360),
-        iot1=f(22, 28),
-        iot2=f(22, 28),
-    )
+    day,  month,  year   = now.day,    now.month,  now.year % 100
+    hour, minute, second = now.hour,   now.minute, now.second
 
-    diff = abs(data["height1"] - data["height2"])
-    rhrh = 0x0000
-    error_code = 000000
+    # 2026 formatı: tek basınç, tek yükseklik, PIL, RHRHRH=6s
+    format_str = "<H B H B B B B B B B B f f f f f f f f f f f 6s I H"
+    rhrhrh = b"0R0G0B"
 
-    day, month, year = now.day, now.month, now.year % 100
-    hour, minute, second = now.hour, now.minute, now.second
-
-    format_str = "<H B H B B B B B B B f f f f f f f f f f f f f f f H f f I H"
     values = (
-        HEADER, 0, packet_id, status, error_code,
+        HEADER, 0, packet_id, status, 0,
         day, month, year,
         hour, minute, second,
-        data["pressure1"], data["pressure2"],
-        data["height1"], data["height2"],
-        diff,
-        data["descent_speed"],
-        data["temp"],
-        data["voltage"],
-        data["lat"], data["lon"], data["alt"],
-        data["pitch"], data["roll"], data["yaw"],
-        rhrh,
-        data["iot1"], data["iot2"],
+        f(95000, 101000),          # BASINC
+        altitude,                   # YUK (yükseklik)
+        f(6, 14),                   # INIS_HIZI
+        f(5, 25),                   # SICAKLIK
+        f(7.4, 8.4),                # PIL
+        f(37.52, 37.54),            # LAT
+        f(33.21, 33.23),            # LON
+        altitude + f(0, 10),        # ALT (GPS)
+        f(-10, 10),                 # PITCH
+        f(25, 45),                  # ROLL
+        f(340, 360),                # YAW
+        rhrhrh,                     # RHRHRH
         TEAM_NO, FINISH
     )
 
@@ -101,20 +77,27 @@ def generate_packet(packet_id: int) -> bytes:
     return bytes(packet_with_length)
 
 def main():
-    port = "COM4"  # Yer istasyonunun dinlediği portun eşleşeni
-    baud = 9600
-    try:
-        ser = serial.Serial(port, baudrate=baud)
-        print(f"{port} portuna bağlandı. Veri gönderimi başlıyor...")
-        packet_id = 0
-        while True:
-            packet = generate_packet(packet_id)
-            ser.write(packet)
-            print(f"Paket {packet_id} gönderildi ({len(packet)} byte)")
-            packet_id += 1
-            time.sleep(1)
-    except serial.SerialException as e:
-        print(f"Seri port hatası: {e}")
+    host = "127.0.0.1"
+    port = 5000
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind((host, port))
+        server.listen(1)
+        print(f"TCP sunucu {host}:{port} üzerinde dinliyor, yer istasyonu bekleniyor...")
+        conn, addr = server.accept()
+        with conn:
+            print(f"{addr} bağlandı. Veri gönderimi başlıyor...")
+            packet_id = 0
+            while True:
+                packet = generate_packet(packet_id)
+                try:
+                    conn.sendall(packet)
+                    print(f"Paket {packet_id} gönderildi ({len(packet)} byte)")
+                except BrokenPipeError:
+                    print("Bağlantı kesildi.")
+                    break
+                packet_id += 1
+                time.sleep(1)
 
 if __name__ == "__main__":
     main()
