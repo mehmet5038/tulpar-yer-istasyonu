@@ -13,7 +13,7 @@ from core.aras import evaluate_aras_status
 from core.camera import init_camera_system
 from core.model import update_attitude_display
 from core.serial_reader import SerialReader
-from core.parser import parse_packet
+from core.parser import parse_packet, HATA_AYRILMA, HATA_ACIL_PARASUT
 
 
 class MainWindow(QWidget):
@@ -63,11 +63,19 @@ class MainWindow(QWidget):
         self.button_send_command.clicked.connect(self.send_telecommand)
 
         self.serial_thread = None
-        self.latest_rhrh_string = "000000"
+
+        # Kameranın self.timer'ından bağımsız bağlantı süresi sayacı
+        self.connection_seconds = 0
+        self.connection_timer = QTimer(self)
+        self.connection_timer.timeout.connect(self.update_connection_timer)
 
     # ------------------------------------------------------------------ serial
 
     def connect_serial(self):
+        # Çalışan okuyucunun üzerine yenisini açma (QThread çökmesine yol açar)
+        if self.serial_thread and self.serial_thread.isRunning():
+            return
+
         port = self.combobox_port_2.currentText()
         baud = int(self.combobox_baud_2.currentText())
 
@@ -84,7 +92,6 @@ class MainWindow(QWidget):
             self.connection_indicator_2.setStyleSheet(
                 "background-color: green; border-radius: 10px;"
             )
-            self.start_connection_timer()
         except Exception as e:
             self.label_connection_status_2.setText("Durum: Bağlantı hatası")
             self.connection_indicator_2.setStyleSheet(
@@ -107,11 +114,10 @@ class MainWindow(QWidget):
 
     def start_connection_timer(self):
         self.connection_seconds = 0
-        self.timer.start(1000)
+        self.connection_timer.start(1000)
 
     def stop_connection_timer(self):
-        self.timer.stop()
-        self.timer.timeout.disconnect()
+        self.connection_timer.stop()
         self.label_connection_time_2.setText("Süre: 00:00")
 
     def update_connection_timer(self):
@@ -130,7 +136,10 @@ class MainWindow(QWidget):
         h3 = self.combo_h3.currentText()
 
         command_str = f"{r1}{h1}{r2}{h2}{r3}{h3}"
-        self.latest_rhrh_string = command_str
+
+        if not self.serial_thread or not self.serial_thread.send(command_str.encode("ascii")):
+            self.label_command_status.setText("Komut gönderilemedi: bağlantı yok")
+            return
 
         self.label_command_status.setText(f"Komut: {command_str}")
 
@@ -164,9 +173,11 @@ class MainWindow(QWidget):
             parsed["INIS_HIZI"], parsed["SICAKLIK"],
             parsed["PIL"], parsed["LAT"], parsed["LON"], parsed["ALT"],
             parsed["PITCH"], parsed["ROLL"], parsed["YAW"],
-            self.latest_rhrh_string, parsed["TAKIM"],
+            parsed["RHRHRH"], parsed["TAKIM"],
         ]
 
+        self.split_state = not parsed["HATA"] & HATA_AYRILMA
+        self.emergency_chute_active = bool(parsed["HATA"] & HATA_ACIL_PARASUT)
         row[2] = evaluate_aras_status(self, row)
 
         add_telemetry_row(self.telemetry_table, row)
@@ -195,7 +206,7 @@ class MainWindow(QWidget):
         )
         self.stop_connection_timer()
         if self.serial_thread:
-            self.serial_thread.running = False
+            self.serial_thread.stop()
             self.serial_thread = None
 
     def on_serial_connected(self, port):
@@ -204,6 +215,4 @@ class MainWindow(QWidget):
         self.connection_indicator_2.setStyleSheet(
             "background-color: green; border-radius: 10px;"
         )
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update_connection_timer)
         self.start_connection_timer()
