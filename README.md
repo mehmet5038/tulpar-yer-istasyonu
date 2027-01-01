@@ -2,6 +2,10 @@
 
 Tulpar takımının Model Uydu yarışması (Takım ID: 295272) için geliştirilmiş masaüstü yer istasyonu arayüzü. Seri port üzerinden gelen ikili telemetri paketlerini gerçek zamanlı olarak görselleştirir ve CSV olarak kaydeder.
 
+![Tulpar Yer İstasyonu arayüzü](assets/arayuz.png)
+
+*Mock uydunun simüle verileriyle alınmış ekran görüntüsü (kamera kapalı).*
+
 ## Gereksinimler
 
 - [Miniconda](https://docs.conda.io/en/latest/miniconda.html) veya Anaconda
