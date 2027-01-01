@@ -6,4 +6,3 @@ csv_logs
 __pycache__
 .conda/
 .claude/
-CLAUDE.md

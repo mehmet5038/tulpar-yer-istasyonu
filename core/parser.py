@@ -1,5 +1,9 @@
 import struct
 
+# Uydunun HATA baytındaki bitler; ARAS kodundaki sırayla (soldan sağa 4 bit)
+HATA_AYRILMA = 0b0010
+HATA_ACIL_PARASUT = 0b0001
+
 def xor_crc(data: bytes) -> int:
     crc = 0
     for b in data:

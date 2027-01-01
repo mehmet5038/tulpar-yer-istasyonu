@@ -46,7 +46,7 @@ Bu script `127.0.0.1:5000` adresinde bir TCP sunucusu başlatır ve tam bir uçu
 | Kamera | Gerçek zamanlı webcam görüntüsü ve AVI kaydı |
 | Attitude Göstergesi | Perde/yatış/sapma değerlerinden hesaplanan 2B pusula |
 | ARAS Durumu | 4 bitlik hata maskesi (iniş hızı, GPS kaybı, ayrılma, acil paraşüt) |
-| Telekomut | 3 kanallı R/G/B komut gönderimi |
+| Telekomut | 3 kanallı R/G/B komut gönderimi (6 ASCII bayt, örn. `1R0G2B`) |
 
 ## Paket Formatı
 

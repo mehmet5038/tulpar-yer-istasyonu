@@ -1,3 +1,4 @@
+import select
 import socket
 import struct
 import time
@@ -10,7 +11,7 @@ def xor_crc(data: bytes) -> int:
         crc ^= b
     return crc
 
-def generate_packet(packet_id: int) -> bytes:
+def generate_packet(packet_id: int, rhrhrh: bytes = b"0R0G0B") -> bytes:
     HEADER  = 0xABCD
     FINISH  = 0xBADE
     TEAM_NO = 295272
@@ -45,7 +46,6 @@ def generate_packet(packet_id: int) -> bytes:
 
     # 2026 formatı: tek basınç, tek yükseklik, PIL, RHRHRH=6s
     format_str = "<H B H B B B B B B B B f f f f f f f f f f f 6s I H"
-    rhrhrh = b"0R0G0B"
 
     values = (
         HEADER, 0, packet_id, status, 0,
@@ -88,12 +88,21 @@ def main():
         with conn:
             print(f"{addr} bağlandı. Veri gönderimi başlıyor...")
             packet_id = 0
+            rhrhrh = b"0R0G0B"
             while True:
-                packet = generate_packet(packet_id)
                 try:
+                    # Gelen telekomutu al; sonraki paketlerde geri yansıt
+                    if select.select([conn], [], [], 0)[0]:
+                        command = conn.recv(256)
+                        if not command:
+                            print("Bağlantı kesildi.")
+                            break
+                        print(f"Telekomut alındı: {command!r}")
+                        rhrhrh = command[-6:]
+                    packet = generate_packet(packet_id, rhrhrh)
                     conn.sendall(packet)
                     print(f"Paket {packet_id} gönderildi ({len(packet)} byte)")
-                except BrokenPipeError:
+                except ConnectionError:
                     print("Bağlantı kesildi.")
                     break
                 packet_id += 1
